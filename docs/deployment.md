@@ -39,7 +39,7 @@ GitHub automatic deployment is pending: the Vercel GitHub integration could not 
 
 ## Google OAuth and returning players
 
-Google credentials were deliberately deferred. Guest play works; Google sign-in remains disabled. In a Google Cloud project you control, configure a web OAuth client, the chosen canonical origin, and redirect URI `<canonical-url>/api/auth/callback/google`. Store both client values in the appropriate Vercel environment and redeploy. Verify real sign-in, sign-out, and account linking in staging with a test account before release.
+Google sign-in was verified locally with a real account on 2026-12-29. The credentials are stored only in the ignored local environment; hosted Google sign-in remains disabled until Vercel is configured. In a Google Cloud project you control, configure a web OAuth client, the chosen canonical origin, and redirect URI `<canonical-url>/api/auth/callback/google`. Store both client values in the appropriate Vercel environment and redeploy. Verify real sign-in, sign-out, and account linking in staging with a test account before release.
 
 A verified Google email can recover a unique legacy player while preserving the player ID, points, and serialized history. Duplicate emails or an already-linked identity fail explicitly. Existing Firebase sessions and localStorage IDs do not authorize new API writes. Guest identities on the old GitHub Pages origin cannot transfer automatically to a new origin; agree on a recovery flow before cutover.
 

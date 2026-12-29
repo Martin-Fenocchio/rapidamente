@@ -14,7 +14,7 @@ npm run dev
 
 Open http://localhost:3000. The application now contains the UI, MongoDB player services, protected API, and Better Auth sessions. Configure a local replica-set database and signing secret in `.env.local` for development. Public ranking and private player data use separate endpoints. There is no AWS or production-database fallback.
 
-Named guest play works without Google credentials. Configure Google OAuth later to enable sign-in and verified existing-player recovery. Production credentials are not needed for automated tests; integration tests start an isolated loopback replica set.
+Named guest play works without Google credentials. Google OAuth has been verified locally; see `docs/authentication.md` for configuration and the pending hosted setup. Verified existing-player recovery still needs staging validation. Production credentials are not needed for automated tests; integration tests start an isolated loopback replica set.
 
 ## Commands
 

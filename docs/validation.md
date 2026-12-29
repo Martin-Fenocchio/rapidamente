@@ -36,3 +36,7 @@ The earlier database milestone passed [GitHub Actions run 38639197462](https://g
 A final session-restoration regression verifies that stale startup success/401 responses cannot overwrite a newly registered identity. Local tests cover both race outcomes and the normal restoration/legacy backup paths.
 
 A subsequent mobile real-API CI case exceeded its overall 30-second budget during registration/countdown. Both suites now use a 60-second CI budget, one worker, and paused question clocks; retries remain disabled. The complete local 16 + 6 browser cases passed after these harness changes.
+
+## Real Google OAuth follow-up — 2026-12-29
+
+A real Chrome/Google sign-in passed against the local production-build app on port 3001 with an owned ephemeral loopback database. Verified callback completion, a non-anonymous server identity, session restoration after reload, denied private access after logout, and return to the same player ID/points after re-login. No production/preview player records were used. Credentials remain local; hosted Google OAuth and legacy production recovery are still pending. See `authentication.md` for setup and scope.
