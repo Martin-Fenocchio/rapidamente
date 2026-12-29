@@ -24,3 +24,11 @@ Create a Web application OAuth client in a Google Cloud project you control. Con
 Google credentials were explicitly deferred by the user. Real Google OAuth has not been exercised; its callback/configuration must be checked with a test account after credentials are supplied. Automated tests exercise real Better Auth guest cookies, expiry, logout, server authorization, verified recovery rules, and guest linking without impersonating a live Google user.
 
 References: [Next.js integration](https://better-auth.com/docs/integrations/next), [MongoDB adapter](https://better-auth.com/docs/adapters/mongo), [Google OAuth](https://better-auth.com/docs/authentication/google), [Anonymous sessions](https://better-auth.com/docs/plugins/anonymous).
+
+## Google configuration checkpoint — 2026-12-29
+
+Google Auth Platform was configured in the controlled project `rapidamente-519214`, with an External audience in Testing. A Web application client named `Rapidamente — Development` was created with explicit approval. Its ID and secret are saved only in the ignored, owner-readable `.env.local`. The originally registered origin is `http://localhost:3000` and callback is `http://localhost:3000/api/auth/callback/google`.
+
+Local port 3000 belongs to another application. A manual sign-in test server is being prepared at `http://localhost:3001`, using its own ephemeral loopback MongoDB replica set; it never uses production or preview records. Adding the matching Google callback and adding the account to the test-user list require approval before sign-in can be tested. No Google credentials have been sent to Vercel, and real Google sign-in is not yet verified.
+
+Local runtime checks passed on port 3001: Google sign-in is enabled, unauthenticated `/api/me` returns 401, and the Google authorization URL targets the configured client with callback `http://localhost:3001/api/auth/callback/google`. The browser renders the Google sign-in button. This verifies initiation only; the Google callback and signed-in account have not yet been tested.
