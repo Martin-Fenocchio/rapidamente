@@ -40,3 +40,9 @@ A subsequent mobile real-API CI case exceeded its overall 30-second budget durin
 ## Real Google OAuth follow-up — 2026-12-29
 
 A real Chrome/Google sign-in passed against the local production-build app on port 3001 with an owned ephemeral loopback database. Verified callback completion, a non-anonymous server identity, session restoration after reload, denied private access after logout, and return to the same player ID/points after re-login. No production/preview player records were used. Credentials remain local; hosted Google OAuth and legacy production recovery are still pending. See `authentication.md` for setup and scope.
+
+## Hosted Google OAuth — 2026-12-30
+
+The new `personal-7f10/rapidamente` Production deployment at `https://rapidamente.vercel.app` uses the separate `test_nextjs_preview` database. A real Google test account successfully signed in, was recognized as non-anonymous by `/api/me`, survived a page reload, lost private access after logout, and returned to the same player ID and points upon signing in again. `/api/config` reported Google enabled and unauthenticated `/api/me` returned 401. No legacy production player records were read or copied.
+
+The stable URL initially responded without Vercel Authentication, so protection was explicitly enabled for **all** deployments. An unauthenticated request then returned a 302 to Vercel sign-in. A further OAuth retest under the strengthened protection remains pending sign-in to the owning Vercel account. Google is still in Testing, and legacy-account recovery and live cutover remain separate release gates.

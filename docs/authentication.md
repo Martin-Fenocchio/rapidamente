@@ -21,13 +21,13 @@ When a guest signs in with Google, a trusted server callback maps the verified a
 
 Create a Web application OAuth client in a Google Cloud project you control. Configure its consent audience and test users while in testing. Register the exact local and deployed redirect URIs, for example `http://localhost:3000/api/auth/callback/google` and `https://YOUR-STABLE-HOST/api/auth/callback/google`. A subpath deployment requires that subpath in the callback URL. Save the secret only in the ignored local environment and Vercel's appropriate environment scope.
 
-Google OAuth was verified locally on 2026-12-29 as described below. Vercel Google sign-in remains pending its own stable callback and credential configuration. Automated tests exercise real Better Auth guest cookies, expiry, logout, server authorization, verified recovery rules, and guest linking without impersonating a live Google user.
+Google OAuth was verified locally on 2026-12-29 and on the new Vercel deployment on 2026-12-30 as described below. Automated tests exercise real Better Auth guest cookies, expiry, logout, server authorization, verified recovery rules, and guest linking without impersonating a live Google user.
 
 References: [Next.js integration](https://better-auth.com/docs/integrations/next), [MongoDB adapter](https://better-auth.com/docs/adapters/mongo), [Google OAuth](https://better-auth.com/docs/authentication/google), [Anonymous sessions](https://better-auth.com/docs/plugins/anonymous).
 
 ## Verified local Google sign-in — 2026-12-29
 
-Google Auth Platform is configured in the controlled project `rapidamente-519214`, with an External audience in Testing. The Web application client is named `Rapidamente — Development`. The API User Data Policy, credential creation/storage, test-user addition, and port-3001 callback were explicitly approved. The credential ID and secret are saved in the ignored `.env.local` with owner-only permissions (0600); the temporary JSON download was removed after verifying both values were saved. No Google credentials have been uploaded to Vercel.
+Google Auth Platform is configured in the controlled project `rapidamente-519214`, with an External audience in Testing. The Web application client is named `Rapidamente — Development`. The API User Data Policy, credential creation/storage, test-user addition, and port-3001 callback were explicitly approved. The credential ID and secret are saved in the ignored `.env.local` with owner-only permissions (0600); the temporary JSON download was removed after verifying both values were saved. At that local checkpoint no Google credentials had been uploaded to Vercel; hosted configuration was subsequently approved and completed.
 
 Both local origins are registered: `http://localhost:3000` and `http://localhost:3001`. Their respective callbacks are `/api/auth/callback/google`. Port 3000 belongs to another application, so the manual test server runs at `http://localhost:3001`, with matching `BETTER_AUTH_URL`. The approved Google account is on the test-user list; the app remains in Testing.
 
@@ -43,4 +43,10 @@ Verified using a real Google account in Chrome:
 
 The browser was left signed in. Local configuration and authorization-URL checks also passed. These are manual provider checks; Google accounts are not used in automated CI. Real Google guest-to-account merging and production legacy-account recovery have not been manually verified. The existing integration tests cover those domain rules with synthetic fixtures.
 
-To enable hosted Google sign-in, choose a stable Vercel URL, configure its exact callback in Google, configure the corresponding Vercel environment values with explicit credential-transfer approval, redeploy, and repeat the real-provider checks. The current live GitHub Pages/AWS game remains unchanged.
+## Hosted Google sign-in — 2026-12-30
+
+The new `personal-7f10/rapidamente` Vercel project uses the stable URL `https://rapidamente.vercel.app` and Google callback `/api/auth/callback/google`. Google remains in Testing, so only listed test users can use Google login. With explicit approval, the Production environment contains the Google client, a new Better Auth signing secret, and the existing MongoDB credential, restricted in application configuration to `test_nextjs_preview`. The MongoDB credential may also have access to the original database; replace it with a least-privilege credential before broader access.
+
+A real hosted Google login, session restoration after reload, logout and denied private access, and re-login restoring the same test player ID and points were verified in Chrome. The stable URL was initially publicly reachable despite standard Vercel Authentication, so protection was changed to all deployments; an unauthenticated request subsequently redirected to Vercel authentication. The browser was signed into a different Vercel account, so the protected flow still requires a retest while signed into the project's owning account. `vercel curl` created an automation bypass secret; it remains in Vercel project settings. This test used the separate test database, including earlier synthetic test players. Source player records were not copied.
+
+Production legacy-account recovery and Google guest-to-account merging have not been manually verified. The original GitHub Pages/AWS game remains unchanged.

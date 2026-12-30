@@ -2,11 +2,11 @@
 
 ## Current deployment
 
-The live game remains on [GitHub Pages](https://martin-fenocchio.github.io/rapidamente/), calling the original AWS API Gateway/Lambda in São Paulo. The consolidated application uses the personal Hobby Vercel project `personal-385b/rapidamente`, Node.js 24, the Next.js preset, and `npm run build`. No static export is used. The project root is this repository.
+The live game remains on [GitHub Pages](https://martin-fenocchio.github.io/rapidamente/), calling the original AWS API Gateway/Lambda in São Paulo. The consolidated application uses the new personal Hobby Vercel project `personal-7f10/rapidamente`, Node.js 24, the Next.js preset, and `npm run build`. The previous `personal-385b/rapidamente` project is inaccessible to the current account. No static export is used. The project root is this repository.
 
 Preview uses the separate MongoDB database `test_nextjs_preview`. It began empty; only synthetic verification players are written there. No source player records have been read, copied, or modified. Server code requires an explicit database name and never falls back to the URI's default database. MongoDB must support transactions (a replica set).
 
-The MongoDB connection credential and a newly generated Better Auth secret were added to **Preview** following explicit approval. The existing credential may retain access to the source database: obtain a database-scoped preview credential before sharing staging broadly. Secrets are not included in source, docs, browser bundles, or CLI arguments. `.env*`, `.vercel`, and `.migration-private` are ignored; `.vercelignore` also excludes them from uploads (except the empty `.env.example`).
+The MongoDB credential, Google client, and a newly generated Better Auth signing secret were added to the new project’s **Production** environment following explicit approval; this environment is configured to use the separate test database. The existing credential may retain access to the source database: obtain a database-scoped preview credential before sharing staging broadly. Secrets are not included in source, docs, browser bundles, or CLI arguments. `.env*`, `.vercel`, and `.migration-private` are ignored; `.vercelignore` also excludes them from uploads (except the empty `.env.example`).
 
 ## Variables
 
@@ -28,18 +28,18 @@ For development, copy `.env.example` to `.env.local` and supply an isolated repl
 ## Preview releases
 
 ```sh
-vercel link --scope personal-385b --project rapidamente
-vercel deploy --scope personal-385b --target=preview --yes
-vercel curl /api/config --deployment <preview-url> --scope personal-385b
+vercel link --scope personal-7f10 --project rapidamente
+vercel deploy --scope personal-7f10 --target=preview --yes
+vercel curl /api/config --deployment <preview-url> --scope personal-7f10
 ```
 
-Always specify `--target=preview`: Vercel assigned the initial deployment of the new project to Production despite no `--prod` flag. That temporary deployment was removed; the existing live game was unaffected. Preview deployment protection remains enabled. Authorized Vercel users can access previews; `vercel curl` handles protection for CLI checks.
+The new project's first deployment was explicitly approved for Production because Vercel requires this for a new project. It runs at `https://rapidamente.vercel.app`, uses `test_nextjs_preview`, and has Vercel Authentication configured for all deployments. An unauthenticated request redirects to Vercel sign-in. Earlier, standard protection left the Production URL publicly reachable; the protection was strengthened after checking. `vercel curl` created an automation bypass secret on the project; manage or revoke it in Deployment Protection settings when no longer needed. Preview deployments require their own Preview environment variables before they can use the database or authentication.
 
 GitHub automatic deployment is pending: the Vercel GitHub integration could not link this repository because it needs repository admin/write access. Grant the Vercel GitHub app access to `Martin-Fenocchio/rapidamente`, then connect this existing personal project. Until then releases use the CLI. GitHub Actions independently runs all checks; configure its `checks` job as required for merges when repository permissions allow.
 
 ## Google OAuth and returning players
 
-Google sign-in was verified locally with a real account on 2026-12-29. The credentials are stored only in the ignored local environment; hosted Google sign-in remains disabled until Vercel is configured. In a Google Cloud project you control, configure a web OAuth client, the chosen canonical origin, and redirect URI `<canonical-url>/api/auth/callback/google`. Store both client values in the appropriate Vercel environment and redeploy. Verify real sign-in, sign-out, and account linking in staging with a test account before release.
+Google sign-in was verified locally and on the new Vercel production environment with a real test account. The registered stable callback is `https://rapidamente.vercel.app/api/auth/callback/google`; the app remains in Google Testing mode. Sign-in, session reload, logout, and same-player return passed before protection was strengthened. Verify the flow again through Vercel Authentication and validate guest account linking in staging before release.
 
 A verified Google email can recover a unique legacy player while preserving the player ID, points, and serialized history. Duplicate emails or an already-linked identity fail explicitly. Existing Firebase sessions and localStorage IDs do not authorize new API writes. Guest identities on the old GitHub Pages origin cannot transfer automatically to a new origin; agree on a recovery flow before cutover.
 
@@ -52,4 +52,4 @@ A verified Google email can recover a unique legacy player while preserving the 
 5. Keep the old AWS deployment available while validating the release. If rollback is needed before new writes, restore the old traffic path. After new writes, pause writes and reconcile the recorded results first: do not blindly restore an older backup or run both writers.
 6. Retire AWS only after the agreed verification period and retain backups according to the chosen policy.
 
-No production cutover, source-data backup/copy, or AWS retirement has been performed by the preview milestone.
+The new Vercel project has a protected Production deployment against test data. No production traffic cutover, source-data backup/copy, or AWS retirement has been performed.
