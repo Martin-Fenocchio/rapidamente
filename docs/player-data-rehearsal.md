@@ -32,3 +32,13 @@ This validates service-level recovery using synthetic identities; it does not pr
 3. Verify full backup and restore requirements beyond `users`, including deployment/auth data and recovery procedures. Arrange secure, durable backup storage and retention.
 4. Pause legacy writes, take a fresh source-consistent backup or snapshot, restore to the intended destination, verify counts and document-level integrity, and check identity recovery. Prevent simultaneous writes by both backends.
 5. Configure a database-scoped credential, public Google consent settings and final domain, rerun release checks, then switch traffic with the documented rollback plan.
+
+## Duplicate-email merge rehearsal
+
+At the user's request, the three duplicate-email pairs were merged **only in the existing isolated staging database**. For each pair, the record with the larger stored total was retained as the primary player (ObjectId tie-breaker), both stored totals were added, and the secondary record was marked `retiredInto` the primary. The complete original documents were stored in the staging-only `migrationMergeArchive` collection and independently checked against the protected backup. No source record was changed.
+
+The staged combined totals are 1,038, 3, and 1,423 points. Two pairs had overlapping history dates: one pair had 11 overlapping dates with different records (10 with different daily scores), and another had one differing overlap. The primary player's history was retained on overlap; non-overlapping entries from the secondary were added. All overlapping original entries remain in the archived original documents. **Adding stored totals can double-count overlapping days**; this reflects the user's requested sum and must be explicitly reviewed before live migration.
+
+Each merge and its archive write ran in a staging MongoDB transaction. One pair initially needed no change to the primary document, so its first transaction rolled back; the rehearsal was corrected to verify the matched primary and resumed. Independent final verification confirmed all three primary records, six original archived documents matching the backup, summed totals, secondary retirements, and recovery of all three merged players with synthetic verified identities. The staging copy is now modified with merged records and synthetic authentication mappings; do not use it as a fresh production snapshot.
+
+This is a rehearsal, not a production migration. The old NestJS backend does not honor the new `retiredInto` marker, so applying this exact procedure to its live database while it still serves traffic could yield inconsistent accounts. Complete conflict review and perform a fresh backup and coordinated cutover before any production merge.
