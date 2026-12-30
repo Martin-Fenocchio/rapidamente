@@ -42,3 +42,19 @@ The staged combined totals are 1,038, 3, and 1,423 points. Two pairs had overlap
 Each merge and its archive write ran in a staging MongoDB transaction. One pair initially needed no change to the primary document, so its first transaction rolled back; the rehearsal was corrected to verify the matched primary and resumed. Independent final verification confirmed all three primary records, six original archived documents matching the backup, summed totals, secondary retirements, and recovery of all three merged players with synthetic verified identities. The staging copy is now modified with merged records and synthetic authentication mappings; do not use it as a fresh production snapshot.
 
 This is a rehearsal, not a production migration. The old NestJS backend does not honor the new `retiredInto` marker, so applying this exact procedure to its live database while it still serves traffic could yield inconsistent accounts. Complete conflict review and perform a fresh backup and coordinated cutover before any production merge.
+
+## Overlap and score provenance analysis
+
+The following uses the original protected backup, not the staged synthetic scores. “Primary” is the higher-scoring record selected in the rehearsal; dates are shown exactly as stored. The six accounts are anonymized as three pairs.
+
+| Pair | Stored totals, primary + secondary | History sums, primary + secondary | Overlapping stored dates | Sum of secondary history on overlaps |
+| --- | --- | --- | --- | --- |
+| 1 | 1,027 + 11 | 761 + 12 | 11 of 11 secondary dates | 12 |
+| 2 | 3 + 0 | 1 + 0 | 0 | 0 |
+| 3 | 1,423 + 0 | 332 + 106 | 1 | 5 |
+
+Pair 1 has these overlaps, written as primary/secondary daily scores: `20/4/2025` 6/1; `21/4/2025` 8/1; `22/4/2025` 5/1; `23/4/2025` 5/1; `26/4/2025` 4/1; `28/4/2025` 5/1; `29/4/2025` 4/1; `3/5/2025` 4/1; `11/5/2025` 6/2; `13/5/2025` 7/1; `14/5/2025` 1/1. All secondary history dates also occur in the primary history, but the stored secondary total is 11 while its history sums to 12. Adding 11 to the primary total risks counting points from already-represented dates again; the records cannot establish exactly how much, if any, was already included in 1,027.
+
+Pair 2 has no overlapping dates and a zero-point secondary total; adding stored totals changes nothing. Pair 3 has an overlap on `20/4/2025` at 5/5 points. Its secondary stored total is zero, so summing the stored totals adds no points, even though its secondary history includes 101 points on 21 dates not present in the primary history. The records do not establish whether those points are already reflected in the primary total.
+
+The historical frontend sent a client-derived accumulated total plus the last daily score to the legacy API; the backend replaced the stored total with that value and separately merged history by date. Consequently, a stored total is not guaranteed to equal the sum of saved history, and the historical records do not establish a unique mathematically correct merged total. A conservative review proposal is to retain the higher stored total for each pair (1,027, 3, and 1,423) and retain both originals in the archive, rather than automatically add the lower record's stored total. This remains a proposal: it could omit legitimate points, particularly where histories are incomplete or unique. Get the owner's decision and, if practical, affected players' confirmation before modifying production. The previously rehearsed staging merge still has totals 1,038, 3, and 1,423; it has not been changed by this analysis.
