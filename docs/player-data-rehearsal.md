@@ -23,13 +23,13 @@ A staging-only rehearsal created indexes and used synthetic authentication IDs t
 
 Each of the nine recovered staging players then saved a synthetic one-point result for the challenge day; retrying with a different score retained the first result and did not increment twice. All nine checks passed. The rehearsal therefore changed those nine records and created synthetic daily results **only in the staging database**. It is no longer an untouched restore; use the protected backup or create a new staging copy for future rehearsals. The live Vercel test deployment continues to use `test_nextjs_preview`, not this database.
 
-This validates service-level recovery using synthetic identities; it does not prove the real Google callback, user consent, full browser journey, guest recovery, or preservation of a nonzero legacy score through an actual sign-in. Existing automated integration tests use isolated synthetic data. The 54 accounts without email need an agreed ownership/recovery process; names and old IDs alone do not prove ownership. The three duplicate-email conflicts require an explicit resolution process before those accounts can recover.
+This validates service-level recovery using synthetic identities; it does not prove the real Google callback, user consent, full browser journey, guest recovery, or preservation of a nonzero legacy score through an actual sign-in. Existing automated integration tests use isolated synthetic data. The user later chose to exclude the 54 accounts without email from the new app. The three duplicate-email pairs were subsequently rehearsed with the user-approved higher-total policy; see below.
 
 ## Before cutover
 
-1. Review and resolve duplicate-email conflicts and define a safe recovery path for email-less players.
+1. Apply the approved higher-total policy for duplicate-email pairs and exclude records without email; verify the policy against a fresh source snapshot before cutover.
 2. Exercise the real Google sign-in and full game journey using a suitable staged test identity, with specific authorization before using any personal account data.
-3. Verify full backup and restore requirements beyond `users`, including deployment/auth data and recovery procedures. Arrange secure, durable backup storage and retention.
+3. Verify backup and restore requirements for the email-linked accounts and relevant deployment/auth data. The user said new backups of email-less players are not needed; the previously created full users backup remains in place. Arrange secure, durable storage for the backup needed for cutover.
 4. Pause legacy writes, take a fresh source-consistent backup or snapshot, restore to the intended destination, verify counts and document-level integrity, and check identity recovery. Prevent simultaneous writes by both backends.
 5. Configure a database-scoped credential, public Google consent settings and final domain, rerun release checks, then switch traffic with the documented rollback plan.
 
@@ -66,3 +66,11 @@ Following the overlap analysis, the user approved keeping the higher original st
 One staging-only transaction checked all three archive pairs and each original against the protected backup before updating the totals. Post-update checks verified all three primary IDs/totals, retained secondary markers, and service-level player recovery with synthetic identities. All six archived original documents were unchanged and matched the backup; all three displayed merged histories were independently checked against the prior merge policy. Production was not written.
 
 This confirms the chosen policy in rehearsal, not the historically exact total for every player. The staged database still contains synthetic authentication mappings and previous synthetic score tests and must not be used as an untouched production snapshot. A fresh backup, conflict review, and coordinated cutover remain necessary.
+
+## Approved email-only migration rehearsal
+
+The user decided to exclude all 54 players without email from the new app and said no backup for those players is needed. This does not delete the existing source records or the previously created backup, which already includes them; no additional backup of those records was created. The eventual migration should filter a fresh, consistent snapshot and recheck counts and changes rather than assume the earlier backup is current.
+
+A new, separate Atlas staging database was built from the existing backup with **only the 15 email-linked documents**. The three duplicate pairs were merged using the approved higher-original-total rule, retaining original ObjectIds and both email-linked originals in a staging archive. This yielded **12 active accounts**, three retired duplicate records, and **zero email-less records** in that database. All 12 resolved with synthetic verified identities. An independent read-only check verified every active player's retained original total and the approved history policy. All six archived email-linked originals were verified against the backup.
+
+Synthetic authentication IDs were added during this rehearsal; this database is not suitable for direct production use. No production data was written, deleted, or migrated into the live Vercel app. Early attempts to create a new staging database exceeded Atlas's 38-byte database-name limit; they failed before copying records. A shorter name succeeded. Real Google recovery against the email-only staging data, durable rollback arrangements, and coordinated cutover remain pending.

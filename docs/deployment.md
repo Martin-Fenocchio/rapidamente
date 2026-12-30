@@ -46,7 +46,7 @@ A verified Google email can recover a unique legacy player while preserving the 
 ## Cutover and rollback
 
 1. The user approved and completed an owner-only source player backup and a separate staging rehearsal; see `player-data-rehearsal.md`. Validate durable backup/restore and take a fresh, source-consistent backup for cutover. The deployed test app contains no copied production players.
-2. Verify Google OAuth, returning accounts, guest recovery, canonical timezone/daily limits, and monitoring. Review intentional API/auth changes in `api.md` and `authentication.md`.
+2. Verify Google OAuth and returning email-linked accounts, canonical timezone/daily limits, and monitoring. The user chose to exclude existing players without email; new guest play is a separate product flow. Review intentional API/auth changes in `api.md` and `authentication.md`.
 3. Pause legacy score writes during the transition, take a final backup, and validate the final snapshot. Avoid simultaneous writes through incompatible backends.
 4. Configure Production variables for the approved database, stable URL, and Google client. Run all CI checks and production-build acceptance journeys before switching the public link/domain.
 5. Keep the old AWS deployment available while validating the release. If rollback is needed before new writes, restore the old traffic path. After new writes, pause writes and reconcile the recorded results first: do not blindly restore an older backup or run both writers.
@@ -56,4 +56,4 @@ The new Vercel project has a protected Production deployment against test data. 
 
 ## Production player-data rehearsal — 2026-12-30
 
-The user approved a read-only production player inspection, owner-only local backup, and restoration to a newly isolated staging database. The snapshot contains 69 players; staging recovery and retry checks passed for nine unique-email players, and three duplicate-email groups were rejected. Fifty-four accounts have no email and need a recovery policy. The backup and later staging test writes are described in [player-data-rehearsal.md](player-data-rehearsal.md). This rehearsal does not authorize or perform live cutover.
+The user approved a read-only production player inspection, owner-only local backup, and restoration to a newly isolated staging database. The snapshot contains 69 players; staging recovery and retry checks passed for nine unique-email players, and three duplicate-email groups were rejected. The user chose to exclude the 54 accounts without email; a new isolated email-only rehearsal produced 12 recoverable active accounts after merging duplicate pairs. The backup and later staging test writes are described in [player-data-rehearsal.md](player-data-rehearsal.md). This rehearsal does not authorize or perform live cutover.
