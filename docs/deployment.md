@@ -4,7 +4,7 @@
 
 The live game remains on [GitHub Pages](https://martin-fenocchio.github.io/rapidamente/), calling the original AWS API Gateway/Lambda in São Paulo. The consolidated application uses the new personal Hobby Vercel project `personal-7f10/rapidamente`, Node.js 24, the Next.js preset, and `npm run build`. The previous `personal-385b/rapidamente` project is inaccessible to the current account. No static export is used. The project root is this repository.
 
-Preview uses the separate MongoDB database `test_nextjs_preview`. It began empty; only synthetic verification players are written there. No source player records have been read, copied, or modified. Server code requires an explicit database name and never falls back to the URI's default database. MongoDB must support transactions (a replica set).
+Preview uses the separate MongoDB database `test_nextjs_preview`. It began empty; only synthetic verification players are written there. Source player records were subsequently read and copied to a different, isolated rehearsal database with explicit approval; source records were not modified. Server code requires an explicit database name and never falls back to the URI's default database. MongoDB must support transactions (a replica set).
 
 The MongoDB credential, Google client, and a newly generated Better Auth signing secret were added to the new project’s **Production** environment following explicit approval; this environment is configured to use the separate test database. The existing credential may retain access to the source database: obtain a database-scoped preview credential before sharing staging broadly. Secrets are not included in source, docs, browser bundles, or CLI arguments. `.env*`, `.vercel`, and `.migration-private` are ignored; `.vercelignore` also excludes them from uploads (except the empty `.env.example`).
 
@@ -45,11 +45,15 @@ A verified Google email can recover a unique legacy player while preserving the 
 
 ## Cutover and rollback
 
-1. Obtain approval for an owner-only source backup and any staging copy of player emails/history. Validate a restore into an isolated database, including ObjectIds, totals, history, and duplicate-email handling. This data transfer is still pending approval; the deployed preview contains no copied production players.
+1. The user approved and completed an owner-only source player backup and a separate staging rehearsal; see `player-data-rehearsal.md`. Validate durable backup/restore and take a fresh, source-consistent backup for cutover. The deployed test app contains no copied production players.
 2. Verify Google OAuth, returning accounts, guest recovery, canonical timezone/daily limits, and monitoring. Review intentional API/auth changes in `api.md` and `authentication.md`.
 3. Pause legacy score writes during the transition, take a final backup, and validate the final snapshot. Avoid simultaneous writes through incompatible backends.
 4. Configure Production variables for the approved database, stable URL, and Google client. Run all CI checks and production-build acceptance journeys before switching the public link/domain.
 5. Keep the old AWS deployment available while validating the release. If rollback is needed before new writes, restore the old traffic path. After new writes, pause writes and reconcile the recorded results first: do not blindly restore an older backup or run both writers.
 6. Retire AWS only after the agreed verification period and retain backups according to the chosen policy.
 
-The new Vercel project has a protected Production deployment against test data. No production traffic cutover, source-data backup/copy, or AWS retirement has been performed.
+The new Vercel project has a protected Production deployment against test data. No production traffic cutover or AWS retirement has been performed; a source player backup and isolated staging copy were completed for rehearsal.
+
+## Production player-data rehearsal — 2026-12-30
+
+The user approved a read-only production player inspection, owner-only local backup, and restoration to a newly isolated staging database. The snapshot contains 69 players; staging recovery and retry checks passed for nine unique-email players, and three duplicate-email groups were rejected. Fifty-four accounts have no email and need a recovery policy. The backup and later staging test writes are described in [player-data-rehearsal.md](player-data-rehearsal.md). This rehearsal does not authorize or perform live cutover.

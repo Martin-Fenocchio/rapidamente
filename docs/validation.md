@@ -23,7 +23,7 @@ Desktop/mobile screenshots were inspected against the original UI during the ini
 
 Google OAuth is disabled until the deferred client credentials are configured. Verified-identity recovery is integration-tested using synthetic legacy fixtures, but real OAuth and returning production players are not yet verified. Automated tests cover the migration's critical paths, not every legacy component, accessibility behavior, browser engine, or comprehensive anti-cheat rules.
 
-No source player records have been queried, copied, or changed. The separate preview database was created empty and hosted verification uses synthetic players only. Live GitHub Pages and AWS traffic remain unchanged. Source backup/copy requires separate approval. Vercel GitHub integration and repository branch protection still require configuration.
+At the initial migration checkpoint, no source player records had been queried or copied. The user later approved a source backup and isolated staging rehearsal; see `player-data-rehearsal.md`. The separate hosted preview database was created empty and does not contain copied production players. Live GitHub Pages and AWS traffic remain unchanged. Vercel GitHub integration and repository branch protection still require configuration.
 
 The build warns that React 18 is deprecated by Next.js because the current card-flip dependency requires it. Legacy Sass test compilation warns about its older API. Both are documented follow-up work in `testing.md`.
 
@@ -39,7 +39,7 @@ A subsequent mobile real-API CI case exceeded its overall 30-second budget durin
 
 ## Real Google OAuth follow-up — 2026-12-29
 
-A real Chrome/Google sign-in passed against the local production-build app on port 3001 with an owned ephemeral loopback database. Verified callback completion, a non-anonymous server identity, session restoration after reload, denied private access after logout, and return to the same player ID/points after re-login. No production/preview player records were used. Credentials remain local; hosted Google OAuth and legacy production recovery are still pending. See `authentication.md` for setup and scope.
+A real Chrome/Google sign-in passed against the local production-build app on port 3001 with an owned ephemeral loopback database. Verified callback completion, a non-anonymous server identity, session restoration after reload, denied private access after logout, and return to the same player ID/points after re-login. No production/preview player records were used. At that checkpoint credentials were local; hosted Google OAuth was subsequently verified, and production recovery was later rehearsed at the service layer. See `authentication.md` for setup and scope.
 
 ## Hosted Google OAuth — 2026-12-30
 
