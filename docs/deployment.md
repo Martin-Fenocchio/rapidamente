@@ -39,7 +39,7 @@ GitHub automatic deployment is pending: the Vercel GitHub integration could not 
 
 ## Google OAuth and returning players
 
-Google sign-in was verified locally and on the new Vercel production environment with a real test account. The registered stable callback is `https://rapidamente.vercel.app/api/auth/callback/google`; the app remains in Google Testing mode. Sign-in, session reload, logout, and same-player return passed before protection was strengthened. Verify the flow again through Vercel Authentication and validate guest account linking in staging before release.
+Google sign-in was verified locally and on the new Vercel production environment with a real test account. The registered stable callback is `https://rapidamente.vercel.app/api/auth/callback/google`; the app remains in Google Testing mode. Sign-in, session reload, logout, and same-player return passed, including a repeat login through the strengthened Vercel Authentication protection. Validate guest account linking in staging before release.
 
 A verified Google email can recover a unique legacy player while preserving the player ID, points, and serialized history. Duplicate emails or an already-linked identity fail explicitly. Existing Firebase sessions and localStorage IDs do not authorize new API writes. Guest identities on the old GitHub Pages origin cannot transfer automatically to a new origin; agree on a recovery flow before cutover.
 
