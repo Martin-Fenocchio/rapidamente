@@ -1,7 +1,10 @@
 import { GetCommand, PutCommand, ScanCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import type { ImportItem } from './import-plan';
 
-const tables = { players: 'rapidamente-staging-players', archive: 'rapidamente-staging-archive', auth: 'rapidamente-staging-auth' } as const;
+const tableSets = {
+  staging: { players: 'rapidamente-staging-players', archive: 'rapidamente-staging-archive', auth: 'rapidamente-staging-auth' },
+  production: { players: 'rapidamente-production-players', archive: 'rapidamente-production-archive', auth: 'rapidamente-production-auth' },
+} as const;
 function key(item: Pick<ImportItem, 'pk' | 'sk'>) { return JSON.stringify([item.pk, item.sk]); }
 function canonical(value: unknown): unknown {
   if (value instanceof Uint8Array) return { binary: Buffer.from(value).toString('base64') };
@@ -37,8 +40,8 @@ async function verifyExisting(client: DynamoDBDocumentClient, tableName: string,
   if (complete && actual.length !== expected.size) throw new Error('STAGING_VERIFICATION_FAILED');
 }
 
-/** Staging-only, resumable writer. Never use while staging serves traffic. */
-export async function writeStagingPlan(client: DynamoDBDocumentClient, plan: { players: ImportItem[]; archive: ImportItem[] }, dryRun = true) {
+async function writePlan(client: DynamoDBDocumentClient, environment: keyof typeof tableSets, plan: { players: ImportItem[]; archive: ImportItem[] }, dryRun: boolean) {
+  const tables = tableSets[environment];
   const expectedPlayers = expectedMap(plan.players);
   const expectedArchive = expectedMap(plan.archive);
   if ((await scan(client, tables.auth)).length) throw new Error('STAGING_AUTH_NOT_EMPTY');
@@ -58,4 +61,14 @@ export async function writeStagingPlan(client: DynamoDBDocumentClient, plan: { p
   await verifyExisting(client, tables.players, expectedPlayers, true);
   await verifyExisting(client, tables.archive, expectedArchive, true);
   return { playerItems: expectedPlayers.size, archiveItems: expectedArchive.size, written: true };
+}
+
+/** Never use while the destination serves traffic. The caller must freeze source writes. */
+export async function writeStagingPlan(client: DynamoDBDocumentClient, plan: { players: ImportItem[]; archive: ImportItem[] }, dryRun = true) {
+  return writePlan(client, 'staging', plan, dryRun);
+}
+
+/** Fixed production destination; the caller must independently enforce all cutover gates. */
+export async function writeProductionPlan(client: DynamoDBDocumentClient, plan: { players: ImportItem[]; archive: ImportItem[] }, dryRun = true) {
+  return writePlan(client, 'production', plan, dryRun);
 }

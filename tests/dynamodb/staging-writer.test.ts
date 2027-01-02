@@ -3,7 +3,7 @@ import { CreateTableCommand } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { ObjectId } from 'mongodb';
 import { buildImportPlan, originalDigest, type SourceRecord } from '../../src/server/players/migration/import-plan';
-import { writeStagingPlan } from '../../src/server/players/migration/staging-writer';
+import { writeProductionPlan, writeStagingPlan } from '../../src/server/players/migration/staging-writer';
 import { dynamoPlayerService } from '../../src/server/players/dynamodb/service';
 import { startDynamoLocal } from './local';
 
@@ -12,7 +12,7 @@ let db: DynamoDBDocumentClient;
 const names = ['rapidamente-staging-auth', 'rapidamente-staging-players', 'rapidamente-staging-archive'];
 beforeAll(async () => {
   server = await startDynamoLocal();
-  for (const TableName of names) await server.client.send(new CreateTableCommand({ TableName, BillingMode: 'PAY_PER_REQUEST', AttributeDefinitions: [{ AttributeName: 'pk', AttributeType: 'S' }, { AttributeName: 'sk', AttributeType: 'S' }], KeySchema: [{ AttributeName: 'pk', KeyType: 'HASH' }, { AttributeName: 'sk', KeyType: 'RANGE' }] }));
+  for (const TableName of [...names, ...names.map(name => name.replace('-staging-', '-production-'))]) await server.client.send(new CreateTableCommand({ TableName, BillingMode: 'PAY_PER_REQUEST', AttributeDefinitions: [{ AttributeName: 'pk', AttributeType: 'S' }, { AttributeName: 'sk', AttributeType: 'S' }], KeySchema: [{ AttributeName: 'pk', KeyType: 'HASH' }, { AttributeName: 'sk', KeyType: 'RANGE' }] }));
   db = DynamoDBDocumentClient.from(server.client);
 });
 afterAll(() => server?.close());
@@ -42,5 +42,23 @@ describe('protected staging importer', () => {
   it('refuses to import once staging authentication has been used', async () => {
     await db.send(new PutCommand({ TableName: names[0], Item: { pk: 'synthetic-session', sk: 'record' } }));
     await expect(writeStagingPlan(db, { players: [], archive: [] }, false)).rejects.toThrow('STAGING_AUTH_NOT_EMPTY');
+  });
+});
+
+describe('production destination isolation', () => {
+  it('writes only the fixed production tables and refuses changed contents or used auth', async () => {
+    const player: SourceRecord = { _id: new ObjectId('000000000000000000000004'), name: 'Production fixture', email: 'production@example.test', points: 4, history: '[]' };
+    const plan = buildImportPlan([player], []);
+    const prodPlayers = 'rapidamente-production-players';
+    const prodArchive = 'rapidamente-production-archive';
+    expect(await writeProductionPlan(db, plan)).toMatchObject({ written: false });
+    expect((await db.send(new ScanCommand({ TableName: prodPlayers }))).Count).toBe(0);
+    expect(await writeProductionPlan(db, plan, false)).toMatchObject({ written: true });
+    expect((await db.send(new ScanCommand({ TableName: prodArchive }))).Count).toBe(plan.archive.length);
+    expect(await writeProductionPlan(db, plan, false)).toMatchObject({ written: true });
+    await db.send(new PutCommand({ TableName: prodPlayers, Item: { pk: 'unexpected', sk: 'PROFILE' } }));
+    await expect(writeProductionPlan(db, plan, false)).rejects.toThrow('STAGING_CONTENT_CONFLICT');
+    await db.send(new PutCommand({ TableName: 'rapidamente-production-auth', Item: { pk: 'session', sk: 'record' } }));
+    await expect(writeProductionPlan(db, plan, false)).rejects.toThrow('STAGING_AUTH_NOT_EMPTY');
   });
 });
