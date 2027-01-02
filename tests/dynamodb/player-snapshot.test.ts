@@ -3,6 +3,7 @@ import { CreateTableCommand } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { playerSnapshot } from '../../src/server/players/dynamodb/player-snapshot';
 import { recordDailyResult } from '../../src/server/players/dynamodb/daily-result';
+import { linkGuestProfiles } from '../../src/server/players/dynamodb/link-guest';
 import { startDynamoLocal } from './local';
 
 let server: Awaited<ReturnType<typeof startDynamoLocal>>;
@@ -47,5 +48,14 @@ describe('player snapshot', () => {
     await expect(playerSnapshot(db, table, 'locked')).rejects.toThrow();
     await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#retired', sk: 'PROFILE', name: 'Retired', points: 0, retiredInto: 'other' } }));
     await expect(playerSnapshot(db, table, 'retired')).rejects.toThrow();
+  });
+  it('appends transferred guest days after the target history even when their dates are older', async () => {
+    await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#orderTarget', sk: 'PROFILE', name: 'Target', points: 0, revision: 0 } }));
+    await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#orderGuest', sk: 'PROFILE', name: 'Guest', points: 2, revision: 1 } }));
+    await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#orderGuest', sk: 'DAY#2027-01-01', date: '2027-01-01', pointsOfDay: 2, time: 5, historyOrder: 1 } }));
+    await recordDailyResult(db, table, 'orderTarget', { date: '2027-01-02', pointsOfDay: 3, time: 5 });
+    await linkGuestProfiles(db, table, 'orderGuest', 'orderTarget');
+    const history = JSON.parse((await playerSnapshot(db, table, 'orderTarget')).history);
+    expect(history.map((entry: { isoDate: string }) => entry.isoDate)).toEqual(['2027-01-02', '2027-01-01']);
   });
 });

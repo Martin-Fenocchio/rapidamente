@@ -24,11 +24,14 @@ export async function transferGuestDay(client: DynamoDBDocumentClient, tableName
     if (duplicateIndex >= 0) {
       await client.send(new TransactWriteCommand({ TransactItems: [lockCheck, targetLock, markSource, { ConditionCheck: { TableName: tableName, Key: duplicateKeys[duplicateIndex], ConditionExpression: 'attribute_exists(pk)' } }] }));
     } else {
+      const targetProfile = (await client.send(new GetCommand({ TableName: tableName, Key: { pk: targetPk, sk: 'PROFILE' }, ConsistentRead: true }))).Item;
+      const revision = targetProfile?.revision ?? 0;
+      if (!Number.isSafeInteger(revision) || revision < 0) throw new Error('INVALID_PLAYER_REVISION');
       await client.send(new TransactWriteCommand({ TransactItems: [
         lockCheck, markSource,
         ...duplicateKeys.slice(1).map(Key => ({ ConditionCheck: { TableName: tableName, Key, ConditionExpression: 'attribute_not_exists(pk)' } })),
-        { Put: { TableName: tableName, Item: { ...duplicateKeys[0], date, pointsOfDay: source.pointsOfDay, time: source.time }, ConditionExpression: 'attribute_not_exists(pk)' } },
-        { Update: { TableName: tableName, Key: { pk: targetPk, sk: 'PROFILE' }, UpdateExpression: 'ADD points :points, revision :one', ConditionExpression: 'linkSource = :source AND attribute_not_exists(retiredInto)', ExpressionAttributeValues: { ':source': sourceId, ':points': source.pointsOfDay, ':one': 1 } } },
+        { Put: { TableName: tableName, Item: { ...duplicateKeys[0], date, pointsOfDay: source.pointsOfDay, time: source.time, historyOrder: revision + 1 }, ConditionExpression: 'attribute_not_exists(pk)' } },
+        { Update: { TableName: tableName, Key: { pk: targetPk, sk: 'PROFILE' }, UpdateExpression: 'ADD points :points, revision :one', ConditionExpression: 'linkSource = :source AND attribute_not_exists(retiredInto) AND (attribute_not_exists(revision) OR revision = :revision)', ExpressionAttributeValues: { ':source': sourceId, ':points': source.pointsOfDay, ':one': 1, ':revision': revision } } },
       ] }));
     }
     return { disposition };

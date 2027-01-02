@@ -32,6 +32,9 @@ export async function playerSnapshot(client: DynamoDBDocumentClient, tableName: 
       if (!entry || typeof entry !== 'object' || !('date' in entry) || typeof entry.date !== 'string') throw new Error('INVALID_STORED_HISTORY');
       return entry;
     });
+    for (const day of days) if (!Number.isSafeInteger(day.historyOrder) || (day.historyOrder as number) < 1) throw new Error('INVALID_STORED_HISTORY');
+    days.sort((a, b) => (a.historyOrder as number) - (b.historyOrder as number));
+    if (new Set(days.map(day => day.historyOrder)).size !== days.length) throw new Error('INVALID_STORED_HISTORY');
     for (const day of days) {
       if (typeof day.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day.date) || typeof day.pointsOfDay !== 'number' || typeof day.time !== 'number') throw new Error('INVALID_STORED_HISTORY');
       const date = new Date(`${day.date}T12:00:00-03:00`).toLocaleDateString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' });

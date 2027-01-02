@@ -9,7 +9,7 @@ export async function resolvePlayerId(client: DynamoDBDocumentClient, tableName:
   for (let attempt = 0; attempt < 3; attempt++) {
     const claimed = await claimMigratedPlayer(client, tableName, identity);
     if (claimed) return claimed;
-    if (!identity.name.trim() || identity.name.trim().length > 60) throw new Error('INVALID_PLAYER_IDENTITY');
+    if (!identity.name.trim() || identity.name.trim().length > 65) throw new Error('INVALID_PLAYER_IDENTITY');
     const playerId = randomBytes(12).toString('hex');
     try {
       await client.send(new TransactWriteCommand({ TransactItems: [
