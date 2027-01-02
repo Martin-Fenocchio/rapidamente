@@ -2,7 +2,8 @@ import { GetCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@
 
 /** Experimental resumable step. Both profiles must already be locked to each other. */
 export async function transferGuestDay(client: DynamoDBDocumentClient, tableName: string, sourceId: string, targetId: string, date: string) {
-  if (sourceId === targetId || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('INVALID_GUEST_TRANSFER');
+  const parsedDate = new Date(`${date}T00:00:00Z`);
+  if (sourceId === targetId || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) throw new Error('INVALID_GUEST_TRANSFER');
   const sourcePk = `PLAYER#${sourceId}`;
   const targetPk = `PLAYER#${targetId}`;
   const sourceKey = { pk: sourcePk, sk: `DAY#${date}` };
