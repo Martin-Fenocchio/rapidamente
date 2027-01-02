@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CreateTableCommand } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { recordDailyResult } from '../../src/server/players/dynamodb/daily-result';
+import { legacyHistoryMarkers } from '../../src/server/players/migration/history-markers';
 import { startDynamoLocal } from './local';
 
 let server: Awaited<ReturnType<typeof startDynamoLocal>>;
@@ -43,5 +44,13 @@ describe('atomic daily result primitive', () => {
     const day = await db.send(new GetCommand({ TableName: table, Key: { pk: `PLAYER#${id}`, sk: 'DAY#2027-01-01' }, ConsistentRead: true }));
     expect(profile.Item?.points).toBe(12);
     expect(day.Item).toBeUndefined();
+  });
+  it('uses generated markers to protect a migrated history', async () => {
+    const pk = 'PLAYER#migrated';
+    await db.send(new PutCommand({ TableName: table, Item: { pk, sk: 'PROFILE', points: 20 } }));
+    const markers = legacyHistoryMarkers(JSON.stringify([{ date: '1/1/2027', isoDate: '2027-01-01', pointsOfDay: 4 }]));
+    await Promise.all(markers.map(sk => db.send(new PutCommand({ TableName: table, Item: { pk, sk } }))));
+    expect((await recordDailyResult(db, table, 'migrated', { date: '2027-01-01', pointsOfDay: 9, time: 10 })).alreadySaved).toBe(true);
+    expect((await db.send(new GetCommand({ TableName: table, Key: { pk, sk: 'PROFILE' }, ConsistentRead: true }))).Item?.points).toBe(20);
   });
 });
