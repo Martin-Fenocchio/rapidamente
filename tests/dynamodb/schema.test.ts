@@ -37,4 +37,11 @@ describe('versioned DynamoDB infrastructure', () => {
     expect(statements.flatMap((statement: { Action: string[] }) => statement.Action)).not.toContain('dynamodb:*');
     expect(statements[1].Resource['Fn::Sub']).toContain('rapidamente-${Environment}-players');
   });
+  it('keeps the team-scoped OIDC provider when its stack is deleted', () => {
+    const template = JSON.parse(readFileSync('infrastructure/vercel-oidc.json', 'utf8'));
+    const provider = template.Resources.VercelProvider;
+    expect(provider.DeletionPolicy).toBe('Retain');
+    expect(provider.Properties.Url['Fn::Sub']).toBe('https://oidc.vercel.com/${VercelTeamSlug}');
+    expect(provider.Properties.ClientIdList[0]['Fn::Sub']).toBe('https://vercel.com/${VercelTeamSlug}');
+  });
 });

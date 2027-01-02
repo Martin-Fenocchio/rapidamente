@@ -1,0 +1,16 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Team-scoped Vercel OIDC provider for Rapidamente. Retained because other projects in the same team may use it.",
+  "Parameters": { "VercelTeamSlug": { "Type": "String", "AllowedPattern": "^[a-zA-Z0-9-]+$" } },
+  "Resources": {
+    "VercelProvider": {
+      "Type": "AWS::IAM::OIDCProvider", "DeletionPolicy": "Retain", "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Url": { "Fn::Sub": "https://oidc.vercel.com/${VercelTeamSlug}" },
+        "ClientIdList": [{ "Fn::Sub": "https://vercel.com/${VercelTeamSlug}" }],
+        "Tags": [{ "Key": "Project", "Value": "Rapidamente" }]
+      }
+    }
+  },
+  "Outputs": { "ProviderArn": { "Value": { "Ref": "VercelProvider" } } }
+}

@@ -37,6 +37,8 @@ The new project's first deployment was explicitly approved for Production becaus
 
 GitHub automatic deployment is pending: the Vercel GitHub integration could not link this repository because it needs repository admin/write access. Grant the Vercel GitHub app access to `Martin-Fenocchio/rapidamente`, then connect this existing personal project. Until then releases use the CLI. GitHub Actions independently runs all checks; configure its `checks` job as required for merges when repository permissions allow.
 
+A protected DynamoDB preview is available at [the migration branch URL](https://rapidamente-git-codex-nextjs-migration-personal-7f10.vercel.app). It was deployed through the Vercel connection from the migration branch and successfully read the 12 rehearsed staging profiles using the scoped AWS role. Google sign-in at this preview still needs its callback registered and a real-provider check. Since the project is not Git-linked, its DynamoDB preview variables currently apply to all project previews; keep access restricted and isolate or scope those variables before enabling untrusted preview deployments. See `dynamodb-setup.md`.
+
 ## Google OAuth and returning players
 
 Google sign-in was verified locally and on the new Vercel production environment with a real test account. The registered stable callback is `https://rapidamente.vercel.app/api/auth/callback/google`; the app remains in Google Testing mode. Sign-in, session reload, logout, and same-player return passed, including a repeat login through the strengthened Vercel Authentication protection. Validate guest account linking in staging before release.
