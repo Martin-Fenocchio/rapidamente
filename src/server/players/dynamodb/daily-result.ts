@@ -1,6 +1,6 @@
 import { GetCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 
-/** Experimental storage primitive. The production player service does not yet use this. */
+/** Atomically retain the first result for a day and increment the player total once. */
 export async function recordDailyResult(
   client: DynamoDBDocumentClient,
   tableName: string,

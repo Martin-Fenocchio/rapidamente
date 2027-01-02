@@ -19,7 +19,7 @@ The 2027-01-02 cutover froze the legacy Lambda, took and checked an owner-only e
 | `AWS_ROLE_ARN` | Server | Environment-specific Vercel OIDC role |
 | `RAPIDAMENTE_MAINTENANCE` | Server | `1` enables production cutover maintenance; deployed value is `0` |
 | `MONGODB_URI` | Server | MongoDB connection credential for legacy/local use |
-| `MONGODB_DB` | Server | Mandatory explicit application database |
+| `MONGODB_DB` | Server | Mandatory explicit application database when using the MongoDB provider |
 | `BETTER_AUTH_SECRET` | Server | Random signing secret, at least 32 characters |
 | `BETTER_AUTH_URL` | Server | Canonical app URL; localhost for development |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Server | Optional Google OAuth client; both required to enable sign-in |
@@ -32,6 +32,8 @@ For previews without `BETTER_AUTH_URL`, auth derives its URL from `VERCEL_BRANCH
 For development, copy `.env.example` to `.env.local` and supply an isolated replica-set database and random secret. Automated tests supply their own local databases and never read private preview credentials.
 
 ## Preview releases
+
+The CLI commands below require an account with access to the intended Vercel project. Confirm the active account and project before linking or deploying; the connected Vercel API can also be used when the CLI is signed into another account.
 
 ```sh
 vercel link --scope personal-7f10 --project rapidamente

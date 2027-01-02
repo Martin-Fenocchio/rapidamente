@@ -1,6 +1,6 @@
 import { ScanCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 
-/** Experimental leaderboard, not yet wired into the production service. */
+/** Scan and sort public player profiles; cost grows with the entire table, not just profiles. */
 export async function dynamoLeaderboard(client: DynamoDBDocumentClient, tableName: string, pageSize = 100) {
   const players: { _id: string; name: string; points: number }[] = [];
   let cursor: Record<string, unknown> | undefined;

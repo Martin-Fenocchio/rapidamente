@@ -1,6 +1,8 @@
 # Decision 001: Staged Next.js migration
 
-Date: 2026-10-14. Status: UI/backend/auth/test milestones implemented; Vercel preview configured; production cutover pending.
+> Historical decision record: the checkpoints and planned bridge described below have since been superseded by the production DynamoDB cutover. See [current architecture](../architecture.md) and [deployment](../deployment.md).
+
+Date: 2026-10-14. Historical status at the recorded checkpoint: UI/backend/auth/test milestones implemented, Vercel preview configured, production cutover pending.
 
 ## Context
 

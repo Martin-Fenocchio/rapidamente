@@ -36,21 +36,23 @@ Prefer behavior assertions over implementation snapshots or tests that duplicate
 
 ## CI and release checks
 
-The migration must establish CI jobs for lint, type checking, unit/component tests, API integration tests, a production build, and critical Playwright journeys. Configure these as required checks where repository settings permit. All test layers below are implemented. Both browser suites exercise a production build:
+The migration must establish CI jobs for lint, type checking, unit/component tests, API integration tests, a production build, and critical Playwright journeys. Configure these as required checks where repository settings permit. All test layers below are implemented. All three browser suites exercise a production build:
 
 ```text
 npm run lint
 npm run typecheck
 npm run test
 npm run test:integration
+npm run test:dynamodb
 npm run build
 npm run test:e2e
 npm run test:e2e:api
+npm run test:e2e:dynamodb
 ```
 
 Playwright release checks should exercise a production build. Begin with Chromium and mobile viewport coverage; add WebKit/Firefox coverage for the supported browser matrix. A release must not proceed with unexplained failing required checks.
 
-GitHub Actions runs lint, typecheck, unit/component tests, isolated MongoDB/Better Auth tests, a production build, and both Playwright suites. Remote runs are reviewed after milestone pushes. Branch-protection requirements are not yet configured.
+GitHub Actions runs lint, typecheck, unit/component tests, isolated MongoDB/Better Auth tests, a production build, DynamoDB Local integration tests, and all three Playwright suites. Remote runs are reviewed after milestone pushes. Branch-protection requirements are not yet configured.
 
 ## Documentation system
 
@@ -62,6 +64,7 @@ Keep implementation documentation in this repository so it is reviewed and versi
 - `docs/api.md`: endpoints, validation, identity requirements, errors, and compatibility notes.
 - `docs/testing.md`: commands, fixtures, environment isolation, browser coverage, and troubleshooting.
 - `docs/deployment.md`: Vercel setup, configuration variable names, domains, preview checks, cutover and rollback.
+- `docs/PENDING.md`: known operational gaps, quality work and product direction.
 - `docs/decisions/`: short architecture decision records for consequential choices, including context, decision, consequences, and status.
 
 Create these documents as the corresponding systems are established; keep an honest distinction between planned and implemented behavior. Record configuration names and setup steps, never secret values. Use code comments for intent or non-obvious constraints, with the broader explanation in docs. Avoid duplicating facts across many documents.
@@ -77,9 +80,9 @@ During migration, retain and update the shared workspace's `PROJECT_OVERVIEW.md`
 - Does the change preserve player data or explain its migration?
 - Have intentional behavior changes and material deployment implications been explained?
 
-## Current deployment evidence
+## Historical deployment baseline
 
-Verified on 2026-10-14 by fetching the public HTML and deployed JavaScript:
+The following describes the pre-migration deployment verified on 2026-10-14; for the current production system and cutover see [deployment](deployment.md).
 
 - Frontend: https://martin-fenocchio.github.io/rapidamente/ (GitHub Pages).
 - The deployed bundle calls `https://mog81hbjjf.execute-api.sa-east-1.amazonaws.com` (AWS API Gateway, São Paulo region).

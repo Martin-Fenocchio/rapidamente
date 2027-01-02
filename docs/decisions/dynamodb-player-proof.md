@@ -1,5 +1,7 @@
 # DynamoDB daily result proof of concept
 
+> Historical proof-of-concept record. These DynamoDB player paths are now used in production; see [architecture](../architecture.md) and [deployment](../deployment.md).
+
 The isolated `recordDailyResult` primitive writes a day item and increments a player's profile in one DynamoDB transaction. Conditional writes ensure only the first submission for a day increments the total, and the profile must exist and not be retired. On a canceled transaction the proof performs a strongly consistent read to distinguish a previously committed result from other failures. The local suite exercises eight concurrent attempts and verifies that missing or retired profiles leave no day item behind.
 
 The transaction also checks separate legacy-date and legacy-ISO markers before accepting a score, following the current service's two history matching rules. A pure helper generates deduplicated markers from existing history and rejects malformed or oversized keys; synthetic tests cover both types and exercise generated markers against the transaction. The future importer must create and verify these markers for every applicable historical entry before enabling writes. Raw ambiguous dates and original histories must remain unchanged in the archive.

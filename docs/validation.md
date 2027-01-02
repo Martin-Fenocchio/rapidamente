@@ -1,5 +1,7 @@
 # Migration verification
 
+> The sections below record historical verification checkpoints; their counts, pending gates and deployment descriptions are not a current status report. Production cutover and real Google recovery were subsequently verified; see [deployment](deployment.md), [testing](testing.md) and [pending work](PENDING.md).
+
 Verified locally on 2026-10-14 with Node.js 24.21.0, Next.js 16.4.1, and React 18.3.1.
 
 | Check | Result |
@@ -19,7 +21,7 @@ The real browser suite exposed an unavailable-Google prompt and a background can
 
 Desktop/mobile screenshots were inspected against the original UI during the initial migration. Layout, typography, logo, and controls were preserved. This was a manual visual review, not an exact pixel comparison; original and migration captures are in `docs/baseline/`.
 
-## Release limits
+## Release limits at the initial checkpoint
 
 Google OAuth is disabled until the deferred client credentials are configured. Verified-identity recovery is integration-tested using synthetic legacy fixtures, but real OAuth and returning production players are not yet verified. Automated tests cover the migration's critical paths, not every legacy component, accessibility behavior, browser engine, or comprehensive anti-cheat rules.
 

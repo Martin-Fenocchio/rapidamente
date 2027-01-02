@@ -1,7 +1,7 @@
 import { GetCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { AppError } from '../../http/errors';
 
-/** Experimental claim of an existing migrated player; not yet wired into the app. */
+/** Bind a server-verified identity to its migrated player without overwriting another binding. */
 export async function claimMigratedPlayer(client: DynamoDBDocumentClient, tableName: string, identity: { id: string; email?: string; emailVerified: boolean; isAnonymous: boolean }) {
   const authKey = { pk: `AUTH#${identity.id}`, sk: 'MAP' };
   const existingBinding = async () => (await client.send(new GetCommand({ TableName: tableName, Key: authKey, ConsistentRead: true }))).Item?.playerId as string | undefined;

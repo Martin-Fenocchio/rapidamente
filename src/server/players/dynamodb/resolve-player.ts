@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { GetCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { claimMigratedPlayer } from './claim-player';
 
-/** Experimental identity resolution; input must originate from a verified server session. */
+/** Resolve or create a player using identity supplied by a verified server session. */
 export async function resolvePlayerId(client: DynamoDBDocumentClient, tableName: string, identity: { id: string; name: string; email?: string; emailVerified: boolean; isAnonymous: boolean }) {
   if (!identity.id) throw new Error('INVALID_PLAYER_IDENTITY');
   const email = !identity.isAnonymous && identity.emailVerified && identity.email?.trim() ? identity.email.trim().toLowerCase() : undefined;

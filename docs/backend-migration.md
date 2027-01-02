@@ -1,5 +1,7 @@
 # Backend consolidation
 
+> This document is a historical, chronological record of the backend migration. Its milestone statements describe the state at those checkpoints, not current production. For current behavior see [architecture](architecture.md), [API](api.md) and [deployment](deployment.md).
+
 ## Milestone 1: Domain services
 
 The frontend repository now contains MongoDB domain services under `src/server/players`, a reusable server-only connection under `src/server/db`, and runtime validation. These services are not exposed through unauthenticated mutation endpoints. The UI still uses the temporary bridge until Better Auth and authenticated routes are integrated.

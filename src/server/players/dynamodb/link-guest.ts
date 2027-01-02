@@ -1,7 +1,7 @@
 import { GetCommand, QueryCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { transferGuestDay } from './transfer-guest-day';
 
-/** Experimental resumable guest merge; not wired into Better Auth or the production app. */
+/** Lock both profiles and resume daily transfers safely before retiring the guest. */
 export async function linkGuestProfiles(client: DynamoDBDocumentClient, tableName: string, sourceId: string, targetId: string) {
   if (sourceId === targetId) return;
   const sourceKey = { pk: `PLAYER#${sourceId}`, sk: 'PROFILE' };

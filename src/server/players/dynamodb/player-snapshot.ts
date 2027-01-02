@@ -1,7 +1,7 @@
 import { GetCommand, QueryCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { AppError } from '../../http/errors';
 
-/** Experimental consistent profile/history read; not yet wired into the app. */
+/** Retry if the player revision changes while reading profile and history items. */
 export async function playerSnapshot(client: DynamoDBDocumentClient, tableName: string, playerId: string) {
   const pk = `PLAYER#${playerId}`;
   const getProfile = async () => (await client.send(new GetCommand({ TableName: tableName, Key: { pk, sk: 'PROFILE' }, ConsistentRead: true }))).Item;

@@ -15,7 +15,7 @@ const nameInput = z.string().trim().min(1).max(60);
 const resultInput = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), pointsOfDay: z.number().int().min(0).max(10), time: z.number().finite().min(0).max(300) }).strict();
 type Identity = { id: string; name: string; email?: string; emailVerified: boolean; isAnonymous: boolean };
 
-/** Experimental facade. The production application still uses the MongoDB service. */
+/** Player operations for the DynamoDB provider; identity must come from a verified server session. */
 export function dynamoPlayerService(client: DynamoDBDocumentClient, tableName: string) {
   const binding = async (id: string) => (await client.send(new GetCommand({ TableName: tableName, Key: { pk: `AUTH#${id}`, sk: 'MAP' }, ConsistentRead: true }))).Item?.playerId as string | undefined;
   const resume = async (playerId: string) => {

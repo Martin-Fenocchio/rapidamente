@@ -1,5 +1,7 @@
 # Player data migration rehearsal
 
+> This is a historical record of the staging rehearsals and their original release gates. The production cutover subsequently occurred; see [deployment](deployment.md) for the final counts, backup scope and verification. Do not treat the staging databases as production backups.
+
 ## Scope and safety
 
 On 2026-12-30, the user explicitly approved inspecting production player records, creating a protected backup, and copying them to a separate staging database for a migration rehearsal. The source was the legacy MongoDB `users` collection in database `test`. The rehearsal never wrote to that database, never connected the staging copy to the hosted app, and did not change live GitHub Pages/AWS traffic.
@@ -25,7 +27,7 @@ Each of the nine recovered staging players then saved a synthetic one-point resu
 
 This validates service-level recovery using synthetic identities; it does not prove the real Google callback, user consent, full browser journey, guest recovery, or preservation of a nonzero legacy score through an actual sign-in. Existing automated integration tests use isolated synthetic data. The user later chose to exclude the 54 accounts without email from the new app. The three duplicate-email pairs were subsequently rehearsed with the user-approved higher-total policy; see below.
 
-## Before cutover
+## Historical gates before cutover
 
 1. Apply the approved higher-total policy for duplicate-email pairs and exclude records without email; verify the policy against a fresh source snapshot before cutover.
 2. Exercise the real Google sign-in and full game journey using a suitable staged test identity, with specific authorization before using any personal account data.

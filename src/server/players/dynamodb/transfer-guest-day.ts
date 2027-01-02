@@ -1,6 +1,6 @@
 import { GetCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 
-/** Experimental resumable step. Both profiles must already be locked to each other. */
+/** Transfer or deduplicate one guest day; both profiles must already be locked to each other. */
 export async function transferGuestDay(client: DynamoDBDocumentClient, tableName: string, sourceId: string, targetId: string, date: string) {
   const parsedDate = new Date(`${date}T00:00:00Z`);
   if (sourceId === targetId || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) throw new Error('INVALID_GUEST_TRANSFER');

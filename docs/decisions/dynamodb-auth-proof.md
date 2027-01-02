@@ -1,5 +1,7 @@
 # DynamoDB authentication proof of concept
 
+> Historical proof-of-concept record. DynamoDB authentication and real Google recovery have since been deployed and verified; see [authentication](../authentication.md) and [deployment](../deployment.md).
+
 The production application still uses MongoDB. An isolated DynamoDB Local suite evaluates the community adapter `@datar-platform/better-auth-dynamodb` 0.3.0 with the project's Better Auth version. It exercises guest sessions, expiration, logout, forged cookies, origin checks, and a guest-to-Google callback with a synthetic identity and token exchange. A real Google login and production deployment remain to be verified.
 
 The schema-derived indexes alone do not support Better Auth's provider-and-account lookup during Google callback. The proof explicitly adds an index on `account.providerId` and `account.accountId`; without it, Google sign-in fails. Any production schema must be provisioned with the same index map, and all authentication operations and concurrency behavior must be tested before cutover. This test does not establish that the adapter provides atomic transactions across Better Auth operations or that eventual-consistency behavior is safe for concurrent sign-ins.
