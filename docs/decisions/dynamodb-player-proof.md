@@ -1,0 +1,5 @@
+# DynamoDB daily result proof of concept
+
+The isolated `recordDailyResult` primitive writes a day item and increments a player's profile in one DynamoDB transaction. Conditional writes ensure only the first submission for a day increments the total, and the profile must exist and not be retired. On a canceled transaction the proof performs a strongly consistent read to distinguish a previously committed result from other failures. The local suite exercises eight concurrent attempts and verifies that missing or retired profiles leave no day item behind.
+
+This is not wired into the production service and is not a complete implementation. Before integration, validate inputs and authorized identity, reconcile existing legacy history (including ambiguous dates), enforce the current challenge date, return the existing API response, handle transient transaction conflicts and uncertain responses safely, and test concurrent linking, retries and real AWS behavior. A real deployment also needs a separately designed player, identity, history, migration and leaderboard data model; this proof does not settle those designs.

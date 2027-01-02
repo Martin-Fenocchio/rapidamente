@@ -1,0 +1,34 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { CreateTableCommand } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { recordDailyResult } from '../../src/server/players/dynamodb/daily-result';
+import { startDynamoLocal } from './local';
+
+let server: Awaited<ReturnType<typeof startDynamoLocal>>;
+let db: DynamoDBDocumentClient;
+const table = 'isolated-player-test';
+beforeAll(async () => {
+  server = await startDynamoLocal();
+  await server.client.send(new CreateTableCommand({ TableName: table, BillingMode: 'PAY_PER_REQUEST', AttributeDefinitions: [{ AttributeName: 'pk', AttributeType: 'S' }, { AttributeName: 'sk', AttributeType: 'S' }], KeySchema: [{ AttributeName: 'pk', KeyType: 'HASH' }, { AttributeName: 'sk', KeyType: 'RANGE' }] }));
+  db = DynamoDBDocumentClient.from(server.client);
+});
+afterAll(() => server?.close());
+
+describe('atomic daily result primitive', () => {
+  it('records only the first result during concurrent retries', async () => {
+    const profile = { pk: 'PLAYER#race', sk: 'PROFILE', points: 12 };
+    await db.send(new PutCommand({ TableName: table, Item: profile }));
+    const results = await Promise.all(Array.from({ length: 8 }, () => recordDailyResult(db, table, 'race', { date: '2027-01-01', pointsOfDay: 7, time: 20 })));
+    expect(results.filter(item => !item.alreadySaved)).toHaveLength(1);
+    const saved = await db.send(new GetCommand({ TableName: table, Key: { pk: profile.pk, sk: profile.sk }, ConsistentRead: true }));
+    expect(saved.Item?.points).toBe(19);
+  });
+  it('does not create results for missing or retired players', async () => {
+    const result = { date: '2027-01-01', pointsOfDay: 7, time: 20 };
+    await expect(recordDailyResult(db, table, 'missing', result)).rejects.toThrow();
+    await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#retired', sk: 'PROFILE', points: 1, retiredInto: 'other' } }));
+    await expect(recordDailyResult(db, table, 'retired', result)).rejects.toThrow();
+    const saved = await db.send(new GetCommand({ TableName: table, Key: { pk: 'PLAYER#retired', sk: `DAY#${result.date}` }, ConsistentRead: true }));
+    expect(saved.Item).toBeUndefined();
+  });
+});
