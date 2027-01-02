@@ -8,6 +8,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run test:integration
+npm run test:dynamodb
 npm run build
 npx playwright install chromium
 npm run test:e2e
@@ -15,6 +16,8 @@ npm run test:e2e:api
 ```
 
 Node.js 24 is the development/CI target. Playwright starts its own production server on port 4181 and fails if that port is already occupied. Build before browser tests. The production-build base path must be empty for the current browser-suite configuration; a subpath deployment needs a separate smoke check.
+
+The experimental DynamoDB suite needs Java 21 and the official [DynamoDB Local download](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DynamoDBLocal.DownloadingAndRunning.html). Extract the archive and set `DYNAMODB_LOCAL_DIR` to the extracted directory before running the command. Set `DYNAMODB_JAVA` if Java is not on your path. The harness creates a fresh in-memory database on a loopback port with dummy credentials; it does not use AWS credentials or production data. CI installs both prerequisites. This is an adapter proof of concept; the application still uses MongoDB.
 
 ## Isolation
 

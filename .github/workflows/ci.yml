@@ -21,10 +21,21 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '21'
+      - name: Install DynamoDB Local
+        run: |
+          mkdir -p "$RUNNER_TEMP/dynamodb-local"
+          curl --fail --silent --show-error --location https://s3.us-west-2.amazonaws.com/dynamodb-local/dynamodb_local_latest.tar.gz | tar -xz -C "$RUNNER_TEMP/dynamodb-local"
       - run: npm ci
       - run: npm run lint
       - run: npm test
       - run: npm run test:integration
+      - run: npm run test:dynamodb
+        env:
+          DYNAMODB_LOCAL_DIR: ${{ runner.temp }}/dynamodb-local
       - run: npm run build
       - run: npm run typecheck
       - run: npx playwright install --with-deps chromium
