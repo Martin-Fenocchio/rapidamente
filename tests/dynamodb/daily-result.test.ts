@@ -30,5 +30,7 @@ describe('atomic daily result primitive', () => {
     await expect(recordDailyResult(db, table, 'retired', result)).rejects.toThrow();
     const saved = await db.send(new GetCommand({ TableName: table, Key: { pk: 'PLAYER#retired', sk: `DAY#${result.date}` }, ConsistentRead: true }));
     expect(saved.Item).toBeUndefined();
+    await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#retired', sk: `DAY#${result.date}`, ...result } }));
+    await expect(recordDailyResult(db, table, 'retired', result)).rejects.toThrow();
   });
 });

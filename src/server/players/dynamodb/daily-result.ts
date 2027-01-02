@@ -25,6 +25,8 @@ export async function recordDailyResult(
     return { alreadySaved: false };
   } catch (error) {
     if (!(error instanceof Error) || error.name !== 'TransactionCanceledException') throw error;
+    const profile = await client.send(new GetCommand({ TableName: tableName, Key: { pk: playerKey, sk: 'PROFILE' }, ConsistentRead: true }));
+    if (!profile.Item || profile.Item.retiredInto) throw error;
     const existing = await client.send(new GetCommand({ TableName: tableName, Key: resultKey, ConsistentRead: true }));
     if (existing.Item) return { alreadySaved: true };
     throw error;
