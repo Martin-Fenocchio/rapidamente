@@ -2,7 +2,9 @@
 
 ## Current deployment
 
-The public game runs at [rapidamente.martinfenocchio.com](https://rapidamente.martinfenocchio.com/) on Vercel project `personal-7f10/rapidamente`, using production DynamoDB tables in AWS `sa-east-1`. The GitHub Pages address now redirects to that domain. The old API Gateway/Lambda is frozen with reserved concurrency zero; do not re-enable it without first reconciling new production writes. The original MongoDB data has been retained as a rollback reference, not as the active application database.
+The public game runs at [rapidamente.martinfenocchio.com](https://rapidamente.martinfenocchio.com/) on Vercel project `personal-7f10/rapidamente`, using production DynamoDB tables in AWS `sa-east-1`. The GitHub Pages address now redirects to that domain. The `rapidamente.vercel.app` alias also redirects to the canonical domain; verify that redirect after future promotions. The old API Gateway/Lambda is frozen with reserved concurrency zero; do not re-enable it without first reconciling new production writes. The original MongoDB data has been retained as a rollback reference, not as the active application database.
+
+The production project's obsolete MongoDB URI and database-name values were replaced with inert placeholders before the final deployment. Earlier deployments and the frozen legacy Lambda may still retain the original credential; do not revoke it until the recovery plan accounts for those dependencies.
 
 Production uses the `rapidamente-production-players`, `rapidamente-production-auth`, and `rapidamente-production-archive` tables. The Vercel application role cannot access the archive. DynamoDB point-in-time recovery and deletion protection are enabled. Preview remains separately protected and uses staging DynamoDB tables containing rehearsed data and test activity. The Vercel project is not Git-linked; preview environment variables apply to all previews, so restrict deployments to trusted code.
 
@@ -49,7 +51,7 @@ A verified Google email can recover a unique legacy player while preserving the 
 
 The live DynamoDB database has accepted production authentication writes. Do not simply unfreeze the legacy Lambda or redirect players to MongoDB: pause writes and reconcile all newer data first. The retained MongoDB source, owner-only local backup, and production archive are recovery references. Restoring an authentication table can revive sessions; invalidate sessions as part of any restore. Keep the source and backup until a retention and recovery plan is agreed.
 
-The production deployment was promoted from commit `9fd5b1a` after the full GitHub Actions run passed. A subsequent test-only commit increased the CI timeout after investigation of a slow mobile run. The 15-minute post-launch Vercel runtime error scan returned no error/fatal entries, and the project has no configured log drains; monitoring beyond Vercel's available retention remains a follow-up. AWS account-wide budget notifications exist but are not a spending cap.
+The production application matches the code in commit `9fd5b1a`, which passed the full GitHub Actions run. A subsequent test-only commit increased the CI timeout after investigation of a slow mobile run and also passed CI. The final deployment was built from tracked files at `2cd232e` (excluding `docs/`); its application code is identical to `9fd5b1a`. Vercel Git-source deployments returned `git_info_fail`, so the final deployment used an explicit source-file upload. Reconnect and validate Git integration before relying on automatic releases. The 15-minute post-launch Vercel runtime error scan returned no error/fatal entries, and the project has no configured log drains; monitoring beyond Vercel's available retention remains a follow-up. AWS account-wide budget notifications exist but are not a spending cap.
 
 ## Production cutover maintenance
 
