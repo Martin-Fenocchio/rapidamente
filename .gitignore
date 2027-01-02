@@ -42,3 +42,4 @@ test-results/
 .migration-private/
 
 playwright-report-api/
+playwright-report-dynamodb/

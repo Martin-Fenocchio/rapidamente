@@ -58,7 +58,7 @@ test("complete game persists once through the real API and survives reload", asy
   await expect(page).toHaveURL(/\/score$/, { timeout: 10000 });
   await expect(page.locator(".ticket h2")).toHaveText("10 PUNTOS");
   await expect.poll(async () => (await (await page.request.get("/api/me")).json()).points).toBe(10);
-  const repeat = await page.request.post("/api/results", { headers: { Origin: "http://127.0.0.1:4182" }, data: { date: config.challengeDate, pointsOfDay: 10, time: 10 } });
+  const repeat = await page.request.post("/api/results", { headers: { Origin: new URL(page.url()).origin }, data: { date: config.challengeDate, pointsOfDay: 10, time: 10 } });
   expect(repeat.status()).toBe(200);
   expect((await repeat.json()).points).toBe(10);
   await page.reload();
@@ -73,8 +73,9 @@ test("private result ownership and origin protection use real cookies", async ({
   await register(page, `Protected ${info.project.name}`);
   const config = await (await page.request.get("/api/config")).json();
   const body = { date: config.challengeDate, pointsOfDay: 4, time: 8 };
-  expect((await request.post("/api/results", { headers: { Origin: "http://127.0.0.1:4182" }, data: body })).status()).toBe(401);
+  const origin = new URL(page.url()).origin;
+  expect((await request.post("/api/results", { headers: { Origin: origin }, data: body })).status()).toBe(401);
   expect((await page.request.post("/api/results", { headers: { Origin: "https://another.example" }, data: body })).status()).toBe(403);
-  expect((await page.request.post("/api/results", { headers: { Origin: "http://127.0.0.1:4182" }, data: { ...body, id: "another-player", points: 1000 } })).status()).toBe(400);
+  expect((await page.request.post("/api/results", { headers: { Origin: origin }, data: { ...body, id: "another-player", points: 1000 } })).status()).toBe(400);
   expect((await (await page.request.get("/api/me")).json()).points).toBe(0);
 });

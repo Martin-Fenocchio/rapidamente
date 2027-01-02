@@ -13,6 +13,7 @@ npm run build
 npx playwright install chromium
 npm run test:e2e
 npm run test:e2e:api
+npm run test:e2e:dynamodb
 ```
 
 Node.js 24 is the development/CI target. Playwright starts its own production server on port 4181 and fails if that port is already occupied. Build before browser tests. The production-build base path must be empty for the current browser-suite configuration; a subpath deployment needs a separate smoke check.
@@ -53,3 +54,5 @@ Known tooling debt: React 18 is temporarily retained because `react-card-flip` d
 `npm run test:e2e:api` uses `scripts/e2e-server.ts` to start a production Next.js server on port 4182 with an ephemeral MongoDB replica set. Six desktop/mobile journeys exercise real cookies and persistence. External requests are blocked; Google OAuth is not faked in production. The current date is used to avoid passing a stale daily challenge in future CI runs. Browser clocks pause only after the first question module loads, so slow assertions cannot consume its deadline; controlled advances exercise countdowns/timeouts, and clocks resume before result navigation. This avoids freezing dynamic module loading.
 
 The database-service suite, real API browser suite, and fixture UI suite all remain separate so failures identify the layer involved. CI runs every suite and preserves both Playwright reports on failure.
+
+`npm run test:e2e:dynamodb` runs those real API browser journeys on desktop and mobile against an in-memory DynamoDB Local instance and the production Next.js build. It requires the same `DYNAMODB_LOCAL_DIR` and Java setup as `npm run test:dynamodb`. The test server uses a separate local port, dummy AWS credentials, fresh synthetic data and a random signing secret. CI runs this suite in addition to the MongoDB and fixture suites. The Google callback test uses a synthetic provider response; a real Google sign-in remains a protected-staging release requirement.
