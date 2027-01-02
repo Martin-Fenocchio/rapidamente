@@ -13,7 +13,7 @@ export async function resolvePlayerId(client: DynamoDBDocumentClient, tableName:
     const playerId = randomBytes(12).toString('hex');
     try {
       await client.send(new TransactWriteCommand({ TransactItems: [
-        { Put: { TableName: tableName, Item: { pk: `PLAYER#${playerId}`, sk: 'PROFILE', name: identity.name.trim(), points: 0, authUserId: identity.id, ...(email ? { email } : {}) }, ConditionExpression: 'attribute_not_exists(pk)' } },
+        { Put: { TableName: tableName, Item: { pk: `PLAYER#${playerId}`, sk: 'PROFILE', name: identity.name.trim(), points: 0, revision: 0, authUserId: identity.id, ...(email ? { email } : {}) }, ConditionExpression: 'attribute_not_exists(pk)' } },
         { Put: { TableName: tableName, Item: { pk: `AUTH#${identity.id}`, sk: 'MAP', playerId }, ConditionExpression: 'attribute_not_exists(pk)' } },
         ...(email ? [{ Put: { TableName: tableName, Item: { pk: `EMAIL#${email}`, sk: 'MAP', playerId }, ConditionExpression: 'attribute_not_exists(pk)' } }] : []),
       ] }));

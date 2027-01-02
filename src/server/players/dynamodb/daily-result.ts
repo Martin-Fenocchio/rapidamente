@@ -19,9 +19,9 @@ export async function recordDailyResult(
         { Update: {
           TableName: tableName,
           Key: { pk: playerKey, sk: 'PROFILE' },
-          UpdateExpression: 'ADD points :points',
+          UpdateExpression: 'ADD points :points, revision :one',
           ConditionExpression: 'attribute_exists(pk) AND attribute_not_exists(retiredInto) AND attribute_not_exists(linkTarget) AND attribute_not_exists(linkSource)',
-          ExpressionAttributeValues: { ':points': result.pointsOfDay },
+          ExpressionAttributeValues: { ':points': result.pointsOfDay, ':one': 1 },
         } },
       ],
     }));
