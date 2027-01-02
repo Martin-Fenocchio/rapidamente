@@ -31,10 +31,12 @@ export function prepareLegacyPlayers(source: LegacyPlayerSnapshot[], approvedPai
     const ordered = [...group].sort((a, b) => b.points - a.points || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const primary = ordered[0];
     const history = [...readLegacyHistory(primary.history)];
-    const dates = new Set(history.map(item => item.date));
+    // Match the previously reviewed rehearsal: ISO date when present, otherwise raw date.
+    const dates = new Set(history.map(item => item.isoDate || item.date));
     for (const secondary of ordered.slice(1)) {
       for (const entry of readLegacyHistory(secondary.history)) {
-        if (!dates.has(entry.date)) { history.push(entry); dates.add(entry.date); }
+        const key = entry.isoDate || entry.date;
+        if (!dates.has(key)) { history.push(entry); dates.add(key); }
       }
     }
     return { id: primary.id, email, points: primary.points, history: JSON.stringify(history), originals: ordered };

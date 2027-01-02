@@ -17,6 +17,13 @@ describe('legacy player migration preparation', () => {
     const result = prepareLegacyPlayers([{ id: 'b', email: 'a@example.test', points: 1 }, { id: 'a', email: 'A@example.test', points: 1 }], [['a', 'b']]);
     expect(result.players[0].id).toBe('a');
   });
+  it('matches the reviewed ISO-first duplicate-history rule', () => {
+    const first = { id: 'a', email: 'a@example.test', points: 5, history: JSON.stringify([{ date: '1/2/2020', isoDate: '2020-01-02', pointsOfDay: 5 }]) };
+    const second = { id: 'b', email: 'A@example.test', points: 3, history: JSON.stringify([{ date: '02/01/2020', isoDate: '2020-01-02', pointsOfDay: 3 }]) };
+    const result = prepareLegacyPlayers([first, second], [['a', 'b']]);
+    expect(JSON.parse(result.players[0].history)).toEqual(JSON.parse(first.history));
+    expect(result.players[0].originals).toEqual([first, second]);
+  });
   it('stops on malformed histories, duplicate IDs, and unreviewed groups', () => {
     expect(() => prepareLegacyPlayers([{ id: 'a', email: 'a@example.test', points: 1, history: 'invalid' }])).toThrow();
     expect(() => prepareLegacyPlayers([{ id: 'a', points: 1 }, { id: 'a', points: 1 }])).toThrow('INVALID_OR_DUPLICATE_SOURCE_ID');
