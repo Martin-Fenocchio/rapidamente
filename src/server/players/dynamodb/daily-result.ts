@@ -9,9 +9,12 @@ export async function recordDailyResult(
 ) {
   const playerKey = `PLAYER#${playerId}`;
   const resultKey = { pk: playerKey, sk: `DAY#${result.date}` };
+  const legacyDate = new Date(`${result.date}T12:00:00-03:00`).toLocaleDateString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' });
+  const legacyKeys = [{ pk: playerKey, sk: `LEGACYDATE#${legacyDate}` }, { pk: playerKey, sk: `LEGACYISO#${result.date}` }];
   try {
     await client.send(new TransactWriteCommand({
       TransactItems: [
+        ...legacyKeys.map(Key => ({ ConditionCheck: { TableName: tableName, Key, ConditionExpression: 'attribute_not_exists(pk)' } })),
         { Put: { TableName: tableName, Item: { ...resultKey, ...result }, ConditionExpression: 'attribute_not_exists(pk)' } },
         { Update: {
           TableName: tableName,
@@ -27,8 +30,8 @@ export async function recordDailyResult(
     if (!(error instanceof Error) || error.name !== 'TransactionCanceledException') throw error;
     const profile = await client.send(new GetCommand({ TableName: tableName, Key: { pk: playerKey, sk: 'PROFILE' }, ConsistentRead: true }));
     if (!profile.Item || profile.Item.retiredInto) throw error;
-    const existing = await client.send(new GetCommand({ TableName: tableName, Key: resultKey, ConsistentRead: true }));
-    if (existing.Item) return { alreadySaved: true };
+    const existing = await Promise.all([resultKey, ...legacyKeys].map(Key => client.send(new GetCommand({ TableName: tableName, Key, ConsistentRead: true }))));
+    if (existing.some(item => item.Item)) return { alreadySaved: true };
     throw error;
   }
 }

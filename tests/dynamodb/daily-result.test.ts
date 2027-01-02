@@ -33,4 +33,15 @@ describe('atomic daily result primitive', () => {
     await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#retired', sk: `DAY#${result.date}`, ...result } }));
     await expect(recordDailyResult(db, table, 'retired', result)).rejects.toThrow();
   });
+  it.each(['LEGACYDATE#1/1/2027', 'LEGACYISO#2027-01-01'])('does not count a day already present in imported history: %s', async marker => {
+    const id = marker.startsWith('LEGACYISO') ? 'iso' : 'legacy';
+    await db.send(new PutCommand({ TableName: table, Item: { pk: `PLAYER#${id}`, sk: 'PROFILE', points: 12 } }));
+    await db.send(new PutCommand({ TableName: table, Item: { pk: `PLAYER#${id}`, sk: marker } }));
+    const result = await recordDailyResult(db, table, id, { date: '2027-01-01', pointsOfDay: 7, time: 20 });
+    expect(result.alreadySaved).toBe(true);
+    const profile = await db.send(new GetCommand({ TableName: table, Key: { pk: `PLAYER#${id}`, sk: 'PROFILE' }, ConsistentRead: true }));
+    const day = await db.send(new GetCommand({ TableName: table, Key: { pk: `PLAYER#${id}`, sk: 'DAY#2027-01-01' }, ConsistentRead: true }));
+    expect(profile.Item?.points).toBe(12);
+    expect(day.Item).toBeUndefined();
+  });
 });
