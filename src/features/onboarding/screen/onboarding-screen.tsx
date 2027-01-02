@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { assetUrl } from "src/lib/assets";
 const Logo = assetUrl("menterapida.svg");
 import "src/assets/style/onboarding.scss";
@@ -67,6 +68,7 @@ function OnboardingScreen(props: Props) {
         )}
 
         <Podium />
+        <footer className="privacy-link"><Link href="/privacidad">Política de privacidad</Link></footer>
 
         {showAnimation && (
           <div

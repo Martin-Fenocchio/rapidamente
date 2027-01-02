@@ -1,0 +1,16 @@
+.privacy-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+  color: #eaf0ff;
+  background: #10172b;
+  min-height: 100dvh;
+  line-height: 1.65;
+
+  h1 { font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; margin: 2rem 0 1rem; }
+  h2 { font-size: 1.35rem; margin: 2rem 0 0.75rem; }
+  p { margin: 0 0 1rem; }
+  a { color: #83e5d1; text-decoration: underline; overflow-wrap: anywhere; }
+  a:focus-visible { outline: 3px solid #f6af65; outline-offset: 3px; }
+}
+body:has(.privacy-page) { background: #10172b; }

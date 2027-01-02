@@ -461,3 +461,13 @@ body {
     }
   }
 }
+
+.privacy-link {
+  position: relative;
+  z-index: 1;
+  padding: 1.5rem;
+  text-align: center;
+  color: #fff;
+  a { text-decoration: underline; }
+  a:focus-visible { outline: 3px solid #f6af65; outline-offset: 3px; }
+}

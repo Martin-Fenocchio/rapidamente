@@ -50,3 +50,7 @@ The new `personal-7f10/rapidamente` Vercel project uses the stable URL `https://
 A real hosted Google login, session restoration after reload, logout and denied private access, and re-login restoring the same test player ID and points were verified in Chrome. The stable URL was initially publicly reachable despite standard Vercel Authentication, so protection was changed to all deployments; an unauthenticated request subsequently redirected to Vercel authentication. After switching Chrome to the project owner’s Vercel account, Google logout and re-login through the protected callback also passed; `/api/me` restored the same non-anonymous player ID and points. `vercel curl` created an automation bypass secret; it remains in Vercel project settings. This test used the separate test database, including earlier synthetic test players. Source player records were not copied.
 
 Production legacy-account recovery and Google guest-to-account merging have not been manually verified. The original GitHub Pages/AWS game remains unchanged.
+
+## Public privacy information
+
+The `/privacidad` route describes the Google profile information used for account recovery, public ranking data, browser storage, service providers, backups and the current support contact. The home page links to it without requiring sign-in. Review the text and contact whenever data processing or providers change; the route must be publicly reachable on the production domain before using it in Google's consent configuration.

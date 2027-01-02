@@ -20,5 +20,6 @@ describe("Onboarding screen", () => {
     vi.mocked(useOnboardingLogic).mockReturnValue({ havePlayedToday: false } as ReturnType<typeof useOnboardingLogic>);
     render(<OnboardingScreen onSaveName={async () => {}} />);
     expect(screen.getByRole("button", { name: "Comenzar" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Política de privacidad" })).toHaveAttribute("href", "/privacidad");
   });
 });
