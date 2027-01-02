@@ -1,0 +1,47 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Rapidamente Vercel role with exact project/environment OIDC trust and access to app tables only.",
+  "Parameters": {
+    "Environment": { "Type": "String", "AllowedValues": ["staging", "production"] },
+    "VercelTeamSlug": { "Type": "String", "AllowedPattern": "^[a-zA-Z0-9-]+$" },
+    "VercelProjectName": { "Type": "String", "AllowedPattern": "^[a-zA-Z0-9-]+$" }
+  },
+  "Conditions": { "IsProduction": { "Fn::Equals": [{ "Ref": "Environment" }, "production"] } },
+  "Resources": {
+    "ApplicationRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "Description": { "Fn::Sub": "Rapidamente ${Environment} Vercel application access" },
+        "AssumeRolePolicyDocument": {
+          "Fn::Sub": [
+            "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/oidc.vercel.com/${VercelTeamSlug}\"},\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"oidc.vercel.com/${VercelTeamSlug}:aud\":\"https://vercel.com/${VercelTeamSlug}\",\"oidc.vercel.com/${VercelTeamSlug}:sub\":\"owner:${VercelTeamSlug}:project:${VercelProjectName}:environment:${TargetEnvironment}\"}}}]}",
+            { "TargetEnvironment": { "Fn::If": ["IsProduction", "production", "preview"] } }
+          ]
+        },
+        "Policies": [{
+          "PolicyName": "RapidamenteTables",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem", "dynamodb:ConditionCheckItem", "dynamodb:Query"],
+                "Resource": [
+                  { "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/rapidamente-${Environment}-auth" },
+                  { "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/rapidamente-${Environment}-auth/index/*" }
+                ]
+              },
+              {
+                "Effect": "Allow",
+                "Action": ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:ConditionCheckItem", "dynamodb:Query", "dynamodb:Scan"],
+                "Resource": { "Fn::Sub": "arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/rapidamente-${Environment}-players" }
+              }
+            ]
+          }
+        }],
+        "Tags": [{ "Key": "Project", "Value": "Rapidamente" }, { "Key": "Environment", "Value": { "Ref": "Environment" } }]
+      }
+    }
+  },
+  "Outputs": { "RoleArn": { "Value": { "Fn::GetAtt": ["ApplicationRole", "Arn"] } } }
+}

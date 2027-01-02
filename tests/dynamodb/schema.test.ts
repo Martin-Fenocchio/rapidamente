@@ -23,4 +23,18 @@ describe('versioned DynamoDB infrastructure', () => {
       }
     } finally { client.destroy(); }
   });
+  it('restricts Vercel trust and table access without exposing the migration archive', () => {
+    const template = JSON.parse(readFileSync('infrastructure/vercel-role.json', 'utf8'));
+    const role = template.Resources.ApplicationRole.Properties;
+    const trust = role.AssumeRolePolicyDocument['Fn::Sub'][0] as string;
+    const statements = role.Policies[0].PolicyDocument.Statement;
+    expect(trust).toContain('StringEquals');
+    expect(trust).toContain('owner:${VercelTeamSlug}:project:${VercelProjectName}:environment:${TargetEnvironment}');
+    expect(trust).toContain('https://vercel.com/${VercelTeamSlug}');
+    expect(trust).not.toContain('StringLike');
+    expect(JSON.stringify(statements)).not.toContain('archive');
+    expect(statements.flatMap((statement: { Action: string[] }) => statement.Action)).toContain('dynamodb:ConditionCheckItem');
+    expect(statements.flatMap((statement: { Action: string[] }) => statement.Action)).not.toContain('dynamodb:*');
+    expect(statements[1].Resource['Fn::Sub']).toContain('rapidamente-${Environment}-players');
+  });
 });
