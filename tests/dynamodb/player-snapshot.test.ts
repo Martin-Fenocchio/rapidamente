@@ -51,11 +51,12 @@ describe('player snapshot', () => {
   });
   it('appends transferred guest days after the target history even when their dates are older', async () => {
     await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#orderTarget', sk: 'PROFILE', name: 'Target', points: 0, revision: 0 } }));
-    await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#orderGuest', sk: 'PROFILE', name: 'Guest', points: 2, revision: 1 } }));
+    await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#orderGuest', sk: 'PROFILE', name: 'Guest', points: 2, revision: 2 } }));
     await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#orderGuest', sk: 'DAY#2027-01-01', date: '2027-01-01', pointsOfDay: 2, time: 5, historyOrder: 1 } }));
+    await db.send(new PutCommand({ TableName: table, Item: { pk: 'PLAYER#orderGuest', sk: 'DAY#2026-12-31', date: '2026-12-31', pointsOfDay: 1, time: 5, historyOrder: 2 } }));
     await recordDailyResult(db, table, 'orderTarget', { date: '2027-01-02', pointsOfDay: 3, time: 5 });
     await linkGuestProfiles(db, table, 'orderGuest', 'orderTarget');
     const history = JSON.parse((await playerSnapshot(db, table, 'orderTarget')).history);
-    expect(history.map((entry: { isoDate: string }) => entry.isoDate)).toEqual(['2027-01-02', '2027-01-01']);
+    expect(history.map((entry: { isoDate: string }) => entry.isoDate)).toEqual(['2027-01-02', '2027-01-01', '2026-12-31']);
   });
 });

@@ -24,7 +24,7 @@ describe('resumable guest linking', () => {
     ];
     for (let i = 0; i < 105; i++) {
       const date = new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10);
-      items.push({ pk: 'PLAYER#guest', sk: `DAY#${date}`, date, pointsOfDay: 1, time: 5 });
+      items.push({ pk: 'PLAYER#guest', sk: `DAY#${date}`, date, pointsOfDay: 1, time: 5, historyOrder: i + 1 });
     }
     for (let i = 0; i < items.length; i += 25) {
       const response = await db.send(new BatchWriteCommand({ RequestItems: { [table]: items.slice(i, i + 25).map(Item => ({ PutRequest: { Item } })) } }));
@@ -57,7 +57,7 @@ describe('resumable guest linking', () => {
     const put = async (Item: Record<string, unknown>) => { await db.send(new PutCommand({ TableName: table, Item })); };
     await put({ pk: 'PLAYER#g2', sk: 'PROFILE', points: 3 });
     await put({ pk: 'PLAYER#t2', sk: 'PROFILE', points: 4 });
-    await put({ pk: 'PLAYER#g2', sk: 'DAY#2026-01-02', date: '2026-01-02', pointsOfDay: 3, time: 5 });
+    await put({ pk: 'PLAYER#g2', sk: 'DAY#2026-01-02', date: '2026-01-02', pointsOfDay: 3, time: 5, historyOrder: 1 });
     await Promise.allSettled([linkGuestProfiles(db, table, 'g2', 't2'), linkGuestProfiles(db, table, 'g2', 't2')]);
     await linkGuestProfiles(db, table, 'g2', 't2');
     expect((await read('PLAYER#t2', 'PROFILE'))?.points).toBe(7);

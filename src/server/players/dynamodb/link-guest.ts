@@ -15,14 +15,16 @@ export async function linkGuestProfiles(client: DynamoDBDocumentClient, tableNam
     { Update: { TableName: tableName, Key: targetKey, UpdateExpression: 'SET linkSource = :source', ConditionExpression: 'attribute_exists(pk) AND attribute_not_exists(retiredInto) AND attribute_not_exists(linkTarget) AND (attribute_not_exists(linkSource) OR linkSource = :source)', ExpressionAttributeValues: { ':source': sourceId } } },
   ] }));
   let cursor: Record<string, unknown> | undefined;
+  const days: Record<string, unknown>[] = [];
   do {
     const page = await client.send(new QueryCommand({ TableName: tableName, ConsistentRead: true, Limit: 50, ExclusiveStartKey: cursor, KeyConditionExpression: 'pk = :pk AND begins_with(#sk, :day)', ExpressionAttributeNames: { '#sk': 'sk' }, ExpressionAttributeValues: { ':pk': sourceKey.pk, ':day': 'DAY#' } }));
-    for (const item of page.Items ?? []) {
-      if (typeof item.sk !== 'string' || !item.sk.startsWith('DAY#')) throw new Error('INVALID_GUEST_RESULT');
-      await transferGuestDay(client, tableName, sourceId, targetId, item.sk.slice(4));
-    }
+    days.push(...(page.Items ?? []));
     cursor = page.LastEvaluatedKey;
   } while (cursor);
+  for (const item of days) if (typeof item.sk !== 'string' || !item.sk.startsWith('DAY#') || !Number.isSafeInteger(item.historyOrder) || (item.historyOrder as number) < 1) throw new Error('INVALID_GUEST_RESULT');
+  if (new Set(days.map(day => day.historyOrder)).size !== days.length) throw new Error('INVALID_GUEST_RESULT');
+  days.sort((a, b) => (a.historyOrder as number) - (b.historyOrder as number));
+  for (const item of days) await transferGuestDay(client, tableName, sourceId, targetId, (item.sk as string).slice(4));
   try {
     await client.send(new TransactWriteCommand({ TransactItems: [
       { Update: { TableName: tableName, Key: sourceKey, UpdateExpression: 'SET retiredInto = :target REMOVE linkTarget', ConditionExpression: 'linkTarget = :target AND attribute_not_exists(retiredInto)', ExpressionAttributeValues: { ':target': targetId } } },
