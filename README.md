@@ -1,6 +1,6 @@
 # RápidaMente
 
-Spanish-language daily mental arithmetic game, migrating to one Next.js application on Vercel.
+Spanish-language daily mental arithmetic game, running as a Next.js application on Vercel with DynamoDB. Play at https://rapidamente.martinfenocchio.com/.
 
 ## Local development
 
@@ -14,7 +14,7 @@ npm run dev
 
 Open http://localhost:3000. The application now contains the UI, MongoDB player services, protected API, and Better Auth sessions. Configure a local replica-set database and signing secret in `.env.local` for development. Public ranking and private player data use separate endpoints. There is no AWS or production-database fallback.
 
-Named guest play works without Google credentials. Google OAuth has been verified locally; see `docs/authentication.md` for configuration and the pending hosted setup. Verified existing-player recovery still needs staging validation. Production credentials are not needed for automated tests; integration tests start an isolated loopback replica set.
+Named guest play works without Google credentials. Google OAuth and recovery of an existing player have been verified in production; see `docs/authentication.md`. Production credentials are not needed for automated tests; integration tests start an isolated loopback replica set.
 
 ## Commands
 
@@ -48,4 +48,4 @@ For browser tests, install Chromium once with `npx playwright install chromium`.
 - [Migration decision](docs/decisions/001-nextjs-migration.md)
 - [Baseline observations](docs/baseline/README.md)
 
-All behavior changes require appropriate automated tests and documentation updates. Live cutover, real Google OAuth verification, and additional games are subsequent milestones.
+All behavior changes require appropriate automated tests and documentation updates. Additional games and ongoing operational improvements are future milestones.
