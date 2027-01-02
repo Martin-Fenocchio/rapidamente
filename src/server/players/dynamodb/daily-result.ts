@@ -20,7 +20,7 @@ export async function recordDailyResult(
           TableName: tableName,
           Key: { pk: playerKey, sk: 'PROFILE' },
           UpdateExpression: 'ADD points :points',
-          ConditionExpression: 'attribute_exists(pk) AND attribute_not_exists(retiredInto)',
+          ConditionExpression: 'attribute_exists(pk) AND attribute_not_exists(retiredInto) AND attribute_not_exists(linkTarget) AND attribute_not_exists(linkSource)',
           ExpressionAttributeValues: { ':points': result.pointsOfDay },
         } },
       ],
@@ -29,7 +29,7 @@ export async function recordDailyResult(
   } catch (error) {
     if (!(error instanceof Error) || error.name !== 'TransactionCanceledException') throw error;
     const profile = await client.send(new GetCommand({ TableName: tableName, Key: { pk: playerKey, sk: 'PROFILE' }, ConsistentRead: true }));
-    if (!profile.Item || profile.Item.retiredInto) throw error;
+    if (!profile.Item || profile.Item.retiredInto || profile.Item.linkTarget || profile.Item.linkSource) throw error;
     const existing = await Promise.all([resultKey, ...legacyKeys].map(Key => client.send(new GetCommand({ TableName: tableName, Key, ConsistentRead: true }))));
     if (existing.some(item => item.Item)) return { alreadySaved: true };
     throw error;
