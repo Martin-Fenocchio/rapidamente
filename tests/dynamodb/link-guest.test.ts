@@ -39,8 +39,14 @@ describe('resumable guest linking', () => {
     finally { server.client.middlewareStack.remove('interruptMerge'); }
     expect(failed).toBe(true);
     expect((await read('PLAYER#guest', 'PROFILE'))?.linkTarget).toBe('target');
+    expect((await read('PLAYER#guest', 'DAY#2026-01-02'))?.linkedTo).toBe('target');
     await expect(recordDailyResult(db, table, 'target', { date: '2026-08-01', pointsOfDay: 1, time: 5 })).rejects.toThrow();
-    await linkGuestProfiles(db, table, 'guest', 'target');
+    server.client.middlewareStack.add((next, context) => async args => {
+      if (context.commandName === 'GetItemCommand' && JSON.stringify(args.input).includes('DAY#2026-01-02')) throw new Error('completed result was read again');
+      return next(args);
+    }, { name: 'rejectRepeatedRead', step: 'initialize' });
+    try { await linkGuestProfiles(db, table, 'guest', 'target'); }
+    finally { server.client.middlewareStack.remove('rejectRepeatedRead'); }
     await linkGuestProfiles(db, table, 'guest', 'target');
     expect((await read('PLAYER#target', 'PROFILE'))?.points).toBe(114);
     expect((await read('PLAYER#target', 'PROFILE'))?.linkSource).toBeUndefined();

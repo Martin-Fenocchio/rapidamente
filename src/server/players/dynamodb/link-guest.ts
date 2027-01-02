@@ -24,7 +24,10 @@ export async function linkGuestProfiles(client: DynamoDBDocumentClient, tableNam
   for (const item of days) if (typeof item.sk !== 'string' || !item.sk.startsWith('DAY#') || !Number.isSafeInteger(item.historyOrder) || (item.historyOrder as number) < 1) throw new Error('INVALID_GUEST_RESULT');
   if (new Set(days.map(day => day.historyOrder)).size !== days.length) throw new Error('INVALID_GUEST_RESULT');
   days.sort((a, b) => (a.historyOrder as number) - (b.historyOrder as number));
-  for (const item of days) await transferGuestDay(client, tableName, sourceId, targetId, (item.sk as string).slice(4));
+  for (const item of days) {
+    if (item.linkedTo === targetId && (item.linkDisposition === 'duplicate' || item.linkDisposition === 'transferred')) continue;
+    await transferGuestDay(client, tableName, sourceId, targetId, (item.sk as string).slice(4));
+  }
   try {
     await client.send(new TransactWriteCommand({ TransactItems: [
       { Update: { TableName: tableName, Key: sourceKey, UpdateExpression: 'SET retiredInto = :target REMOVE linkTarget', ConditionExpression: 'linkTarget = :target AND attribute_not_exists(retiredInto)', ExpressionAttributeValues: { ':target': targetId } } },
